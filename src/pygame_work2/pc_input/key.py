@@ -1,5 +1,5 @@
-from ..logic.timing import Timer as _Timer
-from ..logic.constants import CharacterType as _CharacterType
+from ..logic.timing import Timer
+from ..logic.constants import CharacterType
 
 __all__ = ["Button", "Key"]
 
@@ -10,7 +10,7 @@ class Button:
         self._pressed = False
         self._press_down = False
         self._press_up = False
-        self._timer = _Timer()
+        self._timer = Timer()
         self._last_pressed_time = 0
 
     def get_type(self):
@@ -36,7 +36,8 @@ class Button:
 
     def get_timed_pressed_interval(self, ticks, threshold=1/2, interval=1/15):
         counter = self._timer.get_counter()
-        return counter > ticks * threshold and counter % (ticks * interval) == 0
+        step = max(1, round(ticks * interval))
+        return counter > ticks * threshold and counter % step == 0
 
     def set_press_down(self):
         self._press_down = True
@@ -64,6 +65,12 @@ class Key(Button):
         self._mod = mod
         self._unicode = unicode
 
+    def is_char(self):
+        return self._unicode != "" and self._unicode.isprintable()
+
+    def is_char_type(self, char_type):
+        return self._unicode != "" and self._unicode in char_type
+
     def get_mod(self):
         return self._mod
 
@@ -71,37 +78,27 @@ class Key(Button):
         return self._unicode
 
     def get_char(self):
-        if self._unicode not in ("", "\t", "\r", "\x08", "\x1b"):
-            return self._unicode
-        return None
-
-    def is_char(self):
-        if self._unicode not in ("", "\t", "\r", "\x08", "\x1b"):
-            return True
-        return False
-
-    def is_char_type(self, char_type):
-        if self._unicode in char_type and self._unicode not in ("",):
-            return True
-        return False
+        if self.is_char(): return self._unicode
 
     def is_alpha(self):
-        return self.is_char_type("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
+        return self._unicode.isalpha()
 
     def is_numeric(self):
-        return self.is_char_type("0123456789")
+        return self._unicode.isnumeric()
 
     def is_lower(self):
-        return self.is_char_type("abcdefghijklmnopqrstuvwxyz")
+        return self._unicode.islower()
 
     def is_upper(self):
-        return self.is_char_type("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+        return self._unicode.isupper()
 
-    def check_character_type_validity(self, char_type):
-        if char_type == _CharacterType.all:
-            return self.is_char()
-        elif char_type == _CharacterType.alpha:
-            return self.is_alpha()
-        elif char_type == _CharacterType.numeric:
-            return self.is_numeric()
-        return False
+    def check_character_type_validity(self, character_preset):
+        match character_preset:
+            case CharacterType.ALL:
+                return self.is_char()
+            case CharacterType.ALPHA:
+                return self.is_alpha()
+            case CharacterType.NUMERIC:
+                return self.is_numeric()
+            case _:
+                return False

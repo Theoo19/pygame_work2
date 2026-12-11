@@ -3,8 +3,8 @@ from copy import deepcopy
 import pygame
 from pygame import Color
 
-from pygame_work2.logic.constants import MouseButtonType
-from pygame_work2.mathematics.geometry import Area, Intersect, Points
+from pygame_work2.logic.constants import MouseButton
+from pygame_work2.mathematics import intersect, measure, points
 from pygame_work2.pc_input.keyboard import Keyboard
 from pygame_work2.pc_input.mouse import Mouse
 from pygame_work2.pc_output.display import Display
@@ -17,7 +17,7 @@ from pygame_work2.shapes.collection import DynamicGroup
 selected_shape = None
 
 
-@Mouse.key_bind_down(MouseButtonType.left)
+@Mouse.key_bind_down(MouseButton.LEFT)
 def select():
     main_page = Application.get_page("main")
     for shape in main_page.shapes[1]:
@@ -27,7 +27,7 @@ def select():
             break
 
 
-@Mouse.key_bind_up(MouseButtonType.left)
+@Mouse.key_bind_up(MouseButton.LEFT)
 def deselect():
     global selected_shape
     selected_shape = None
@@ -37,7 +37,7 @@ def deselect():
 def area():
     main_page = Application.get_page("main")
     polygon = main_page.shapes[0]
-    print(Area.polygon(polygon))
+    print(measure.polygon_area(polygon))
 
 
 def set_pos():
@@ -54,7 +54,7 @@ def set_pos():
         polygon.color = Color(0, 100, 0)
     else:
         polygon.color = Color(0, 255, 0)
-    if Intersect.polygon_polygon(polygon, deepcopy(polygon)):
+    if intersect.polygon_polygon(polygon, deepcopy(polygon)):
         polygon.color = Color(255, 0, 0)
 
 
@@ -64,10 +64,10 @@ def main():
     Display.clear_icon()
     pygame.display.set_caption("Area test")
 
-    buttons = list(CircleButton(pos[0] + 200, pos[1] + 200, 10, 0, 0, Color(255, 0, 0), None, None, None, None) for pos in Points.star(200, 75, 7))
-    polygon = FilledPolygon(0, 0, list((c.xm, c.ym) for c in buttons), 0, 0, Color(0, 255, 0))
+    buttons = list(CircleButton(pos[0] + 200, pos[1] + 200, 10, Color(255, 0, 0), None, None, None, None) for pos in points.star(200, 75, 7))
+    polygon = FilledPolygon(0, 0, list((c.xm, c.ym) for c in buttons), Color(0, 255, 0))
 
-    page = Page("main", [polygon, DynamicGroup(0, 0, 0, 0, buttons, 0, 0)])
+    page = Page("main", [polygon, DynamicGroup(0, 0, buttons, 0, 0)])
     page.loop_function = set_pos
 
     Application.add_page(page)

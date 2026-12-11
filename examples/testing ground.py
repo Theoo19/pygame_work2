@@ -4,16 +4,17 @@ import pygame
 from pygame import Color
 
 from pygame_work2.change.effect import ColorTransition, Rotate
-from pygame_work2.logic.constants import Format, MouseButtonType
+from pygame_work2.logic.constants import MouseButton
+from pygame_work2.logic.layout import LayoutMiddle
 from pygame_work2.mathematics.calculus import ParabolaChange
-from pygame_work2.mathematics.geometry import Points
+from pygame_work2.mathematics import points
 from pygame_work2.pc_input.mouse import Mouse
 from pygame_work2.pc_output.display import Display
 from pygame_work2.pc_output.pages import Application, Page
 from pygame_work2.shapes.basic import FilledPolygon
 
 
-@Mouse.key_bind_up(MouseButtonType.left)
+@Mouse.key_bind_up(MouseButton.LEFT)
 def update1():
     main_page = Application.get_page("main")
     star = main_page.shapes[0]
@@ -22,7 +23,7 @@ def update1():
     print(star)
 
 
-@Mouse.key_bind_up(MouseButtonType.right)
+@Mouse.key_bind_up(MouseButton.RIGHT)
 def update2():
     main_page = Application.get_page("main")
     star = main_page.shapes[0]
@@ -36,7 +37,9 @@ def main():
     Display.clear_icon()
     pygame.display.set_caption("Testing ground")
 
-    star = FilledPolygon(0, 0, Points.star(250, 100, 5), Format.middle, Format.middle, Color(255, 0, 0))
+    star = FilledPolygon(0, 0, points.star(250, 100, 5), Color(255, 0, 0))
+    LayoutMiddle(star).align_x(Display.width)
+    LayoutMiddle(star).align_y(Display.height)
     page = Page("main", [star])
 
     Application.add_page(page)

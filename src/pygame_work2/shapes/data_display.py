@@ -1,5 +1,5 @@
-from .basic import FilledRect as _FilledRect
-from ..logic.common import clamp as _clamp
+from .basic import FilledRect
+from ..logic.common import clamp
 
 __all__ = ["ProgressBar"]
 
@@ -16,8 +16,8 @@ DataTable
 """
 
 
-class ProgressBar(_FilledRect):
-    def __init__(self, x, y, width, height, x_mode, y_mode, color, progress=1, horizontal=True):
+class ProgressBar(FilledRect):
+    def __init__(self, x, y, width, height, color, progress=1, horizontal=True):
         self.progress = 0
         self.horizontal = horizontal
 
@@ -26,11 +26,11 @@ class ProgressBar(_FilledRect):
         else:
             self.max_length = height
 
-        _FilledRect.__init__(self, x, y, width, height, x_mode, y_mode, color)
+        FilledRect.__init__(self, x, y, width, height, color)
         self.set_progress(progress)
 
     def set_progress(self, progress):
-        self.progress = _clamp(progress, 0, 1)
+        self.progress = clamp(progress, 0, 1)
 
         if self.horizontal:
             self.set_width(self.max_length * self.progress)
@@ -42,7 +42,7 @@ class ProgressBar(_FilledRect):
 
     def draw(self, surface):
         if self.progress > 0:
-            _FilledRect.draw(self, surface)
+            FilledRect.draw(self, surface)
 
 
 # class ProgressText(_TextDisplay):
@@ -54,7 +54,7 @@ class ProgressBar(_FilledRect):
 #         self.progress = base
 #         self.progress_per_tick = (self.goal - self.base) / self.ticks
 #
-#         _TextDisplay.__init__(self, x, y, characters, font, pt, color, x_mode, y_mode, x_offset, y_offset, width,
+#         _TextDisplay.__init__(self, x, y, characters, font, pt, color, x_offset, y_offset, width,
 #                               height, self.progress)
 #
 #     def update_progress_per_tick(self):

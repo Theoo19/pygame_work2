@@ -1,12 +1,13 @@
-from .mathematics.geometry import Point as _Point
-from pygame import draw as _draw, Color as _Color
+from .mathematics.shapes import Point
+import pygame
+from pygame import Color
 
 __all__ = ["Particle"]
 
 
-class Particle(_Point):
-    def __init__(self, x, y, dx=0, dy=0, ax=0, ay=0, color=_Color(0, 0, 0), size=5):
-        _Point.__init__(self, x, y)
+class Particle(Point):
+    def __init__(self, x, y, dx=0, dy=0, ax=0, ay=0, color=Color(0, 0, 0), size=5):
+        Point.__init__(self, x, y)
         self.dx = dx
         self.dy = dy
         self.ax = ax
@@ -66,4 +67,4 @@ class Particle(_Point):
             self.y = y - self.size
 
     def draw(self, surface):
-        _draw.rect(surface, self.color, (self.x, self.y, self.size, self.size))
+        pygame.draw.rect(surface, self.color, (self.x, self.y, self.size, self.size))

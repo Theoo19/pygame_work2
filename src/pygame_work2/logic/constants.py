@@ -1,65 +1,61 @@
-from pygame import Color as _Color
+from enum import Flag, IntEnum, auto
+
+import pygame
+from pygame import Color
 
 __all__ = [
-    "KeyType",
-    "MouseButtonType",
-    "Format",
+    "MouseButton",
+    "Align",
+    "Axis",
+    "TextStyle",
     "Default",
     "CharacterType",
     "ButtonState",
-    "Colors",
 ]
 
 
-class KeyType:
-    """A class to store constants about key types."""
+class MouseButton(IntEnum):
+    """Mouse buttons, numbered like pygame's MOUSEBUTTONDOWN / MOUSEBUTTONUP event.button values."""
 
-    up = 273
-    down = 274
-    left = 276
-    right = 275
-    shiftLeft = 304
-    shiftRight = 303
-    altLeft = 308
-    altRight = 307
-    ctrlLeft = 306
-    ctrlRight = 305
-    capsLock = 301
-    tab = 9
-    backspace = 8
-    enter = 13
-    windows = 211
+    LEFT = pygame.BUTTON_LEFT
+    MIDDLE = pygame.BUTTON_MIDDLE
+    RIGHT = pygame.BUTTON_RIGHT
+
+    SCROLL_UP = pygame.BUTTON_WHEELUP
+    SCROLL_DOWN = pygame.BUTTON_WHEELDOWN
 
 
-class MouseButtonType:
-    """A class to store constants about mouse-button types."""
+class Align(IntEnum):
+    """Layout modes for x_mode and y_mode, converted to layout objects by LayoutDefault.from_variable.
 
-    left = 1
-    middle = 2
-    right = 3
+    Plain ints with the same values (such as 0 for DEFAULT) are still accepted.
+    """
 
-    scroll_down = 4
-    scroll_up = 5
+    DEFAULT = 0
+
+    LEFT = 1
+    RIGHT = 2
+    TOP = 3
+    BOTTOM = 4
+
+    MIDDLE_X = 5
+    MIDDLE_Y = 6
+    MIDDLE = 7
+
+    FILL = 8
 
 
-class Format:
-    """A class to store constants about layout modes and text modes."""
+class Axis(IntEnum):
+    X = 0
+    Y = 1
 
-    default = 0
-    left = 1
-    right = 2
-    middle = 3
-    above = 4
-    below = 5
-    fill = 6
 
-    text_left = 7
-    text_right = 8
-    text_fill = 9
+class TextStyle(Flag):
+    """Text styles for the attribute tuples of Text. Combine them with |, such as TextStyle.BOLD | TextStyle.ITALIC."""
 
-    bold = 0
-    italic = 1
-    underline = 2
+    BOLD = auto()
+    ITALIC = auto()
+    UNDERLINE = auto()
 
 
 class Default:
@@ -67,7 +63,7 @@ class Default:
 
     pt = 30
     font = "Arial"
-    text_color = _Color(0, 0, 0)
+    text_color = Color(0, 0, 0)
     bold = False
     italic = False
     underline = False
@@ -76,43 +72,32 @@ class Default:
     rect_height = 50
     circle_radius = 50
 
-    shape_color1 = _Color(50, 170, 230)
-    shape_color2 = _Color(160, 50, 100)
-    shape_color3 = _Color(160, 160, 160)
+    shape_color1 = Color(50, 170, 230)
+    shape_color2 = Color(160, 50, 100)
+    shape_color3 = Color(160, 160, 160)
 
-    background_color = _Color(250, 250, 250)
+    background_color = Color(250, 250, 250)
 
     ticks = 60
 
 
-class CharacterType:
-    """A class to store constants about character types.
+class CharacterType(IntEnum):
+    """Character types a writing box accepts.
 
-    alpha: abcdefghijklmnopqrstuvwxyz
-    numeric: 0123456789
+    ALPHA: abcdefghijklmnopqrstuvwxyz
+    NUMERIC: 0123456789
     """
 
-    none = -1
-    all = 0
-    alpha = 1
-    numeric = 2
+    NONE = -1
+    ALL = 0
+    ALPHA = 1
+    NUMERIC = 2
 
 
-class ButtonState:
-    """A class to store constants about button states."""
+class ButtonState(IntEnum):
+    """Button states. DEFAULT, HOVER and CLICK are also used as indexes into a button's list of state surfaces."""
 
-    none = -1
-    default = 0
-    hover = 1
-    click = 2
-
-
-Colors = {"red": _Color(255, 0, 0),
-          "green": _Color(0, 255, 0),
-          "blue": _Color(0, 0, 255),
-          "yellow": _Color(255, 255, 0),
-          "magenta": _Color(255, 0, 255),
-          "cyan": _Color(0, 255, 255),
-          "white": _Color(255, 255, 255),
-          "black": _Color(0, 0, 0)
-          }
+    NONE = -1
+    DEFAULT = 0
+    HOVER = 1
+    CLICK = 2

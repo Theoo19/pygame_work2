@@ -1,53 +1,46 @@
-from ..change.timeline import TimeLine as _TimeLine
-from .display import Display as _Display
-from ..pc_input.mouse import Mouse as _Mouse
-from ..pc_input.events import Events as _Events
-from ..pc_input.keyboard import Keyboard as _Keyboard
-from ..logic.constants import Default as _Default
-from ..logic.timing import Time as _Time
-from pygame import VIDEORESIZE as _VIDEORESIZE, QUIT as _QUIT, MOUSEBUTTONUP as _MOUSEBUTTONUP, MOUSEBUTTONDOWN as \
-     _MOUSEBUTTONDOWN, KEYDOWN as _KEYDOWN, KEYUP as _KEYUP, init as _pygame_init, get_init as _pygame_get_init, \
-     quit as _pygame_quit, K_F4 as _K_F4, K_LALT as _K_LALT, K_RALT as _K_RALT
-from pygame.time import Clock as _Clock
+from ..logic.timeline import TimeLine
+from .display import Display
+from ..pc_input.mouse import Mouse
+from ..pc_input.events import Events
+from ..pc_input.keyboard import Keyboard
+from ..logic.constants import Default
+from ..logic.timing import Time
+import pygame
+from pygame import VIDEORESIZE, QUIT, MOUSEBUTTONUP, MOUSEBUTTONDOWN, KEYDOWN, KEYUP, K_F4, K_LALT, K_RALT
+from pygame.time import Clock
 
 __all__ = ["Page", "Application"]
 
 
 class _ShapeList:
-    def __init__(self, shapes):
+    def __init__(self, shapes, layouts):
         self.__shapes = shapes
+        self.layouts = layouts
         self.__loop_behavior_shapes = list()
-        self.__update_alignment_shapes = list()
 
         self.__reload_loop_behavior_shapes()
-        self.__reload_update_alignment_shapes()
 
     def __reload_loop_behavior_shapes(self):
         self.__loop_behavior_shapes = list(shape for shape in self.__shapes if hasattr(shape, "loop_behavior"))
 
-    def __reload_update_alignment_shapes(self):
-        self.__update_alignment_shapes = list(shape for shape in self.__shapes if hasattr(shape, "update_alignment"))
-
     def __append_shape_update(self, shape):
         if hasattr(shape, "loop_behavior"):
             self.__loop_behavior_shapes.append(shape)
-        if hasattr(shape, "update_alignment"):
-            self.__update_alignment_shapes.append(shape)
 
     def get_loop_behavior_shapes(self):
         return self.__loop_behavior_shapes
 
-    def get_update_alignment_shapes(self):
-        return self.__update_alignment_shapes
-
-    def append(self, shape):
+    def append_shape(self, shape):
         self.__shapes.append(shape)
         self.__append_shape_update(shape)
 
+    def append_layout(self, layout):
+        self.layouts.append(layout)
+
     def clear(self):
         self.__shapes.clear()
+        self.layouts.clear()
         self.__loop_behavior_shapes.clear()
-        self.__update_alignment_shapes.clear()
 
     def count(self, shape):
         return self.__shapes.count(shape)
@@ -55,7 +48,6 @@ class _ShapeList:
     def extend(self, shapes):
         self.__shapes.extend(shapes)
         self.__loop_behavior_shapes.extend(shape for shape in shapes if hasattr(shape, "loop_behavior"))
-        self.__update_alignment_shapes.extend(shape for shape in shapes if hasattr(shape, "update_alignment"))
 
     def index(self, shape):
         return self.__shapes.index(shape)
@@ -67,17 +59,14 @@ class _ShapeList:
     def pop(self, index):
         self.__shapes.pop(index)
         self.__reload_loop_behavior_shapes()
-        self.__reload_update_alignment_shapes()
 
     def remove(self, shape):
         self.__shapes.remove(shape)
         self.__reload_loop_behavior_shapes()
-        self.__reload_update_alignment_shapes()
 
     def reverse(self):
         self.__shapes.reverse()
         self.__loop_behavior_shapes.reverse()
-        self.__update_alignment_shapes.reverse()
 
     def sort(self):
         pass
@@ -91,7 +80,6 @@ class _ShapeList:
     def __setitem__(self, key, value):
         self.__shapes[key] = value
         self.__reload_loop_behavior_shapes()
-        self.__reload_update_alignment_shapes()
 
     def __delitem__(self, key):
         pass
@@ -110,24 +98,25 @@ class _ShapeList:
 
 
 class Page:
-    def __init__(self, name, shapes, **variables):
+    def __init__(self, name, shapes, layouts, **variables):
         self.name = name
-        self.shapes = _ShapeList(shapes)
+        self.shapes = _ShapeList(shapes, layouts)
+        self.layouts = list()
         self.variables = variables
         self.running = False
-        self.background_color = _Default.background_color
-        self.timeline = _TimeLine()
+        self.background_color = Default.background_color
+        self.timeline = TimeLine()
 
     def init(self):
-        self.update_shapes_pos()
+        self.update_layouts()
 
     def loop(self):
         while self.running:
-            _Display.fill(self.background_color)
+            Display.fill(self.background_color)
             for shape in self.shapes.get_loop_behavior_shapes():
                 shape.loop_behavior()
             for shape in self.shapes:
-                shape.draw(_Display.surface)
+                shape.draw(Display.surface)
             self.loop_function()
             self.timeline.update()
             Application.update()
@@ -147,8 +136,8 @@ class Page:
     def set_shapes(self, shapes):
         self.shapes = _ShapeList(shapes)
 
-    def update_shapes_pos(self):
-        _Display.update_shapes_pos(self.shapes.get_update_alignment_shapes())
+    def update_layouts(self):
+        Display.update_shapes_layout(self.shapes.layouts)
 
     def __getitem__(self, item):
         return self.variables[item]
@@ -159,24 +148,24 @@ class Application:
     selected_name = None
     selected_page = None
     running = True
-    clock = _Clock()
-    ticks = _Default.ticks
+    clock = Clock()
+    ticks = Default.ticks
 
     @staticmethod
-    def init(page_name, ticks=_Default.ticks):
-        if not _pygame_get_init():
-            _pygame_init()
+    def init(page_name, ticks=Default.ticks):
+        if not pygame.get_init():
+            pygame.init()
         Application.set_ticks(ticks)
         Application.selected_name = page_name
 
     @staticmethod
     def quit():
-        _pygame_quit()
+        pygame.quit()
 
     @staticmethod
     def set_ticks(ticks):
         Application.ticks = ticks
-        _Time.application_factor = ticks
+        Time.application_factor = ticks
 
     @staticmethod
     def set_page(page_name):
@@ -212,10 +201,10 @@ class Application:
 
     @staticmethod
     def update():
-        _Mouse.update()
-        _Keyboard.update()
-        _Display.flip()
-        _Events.update()
+        Mouse.update()
+        Keyboard.update()
+        Display.flip()
+        Events.update()
         Application.clock.tick(Application.ticks)
 
     @staticmethod
@@ -227,40 +216,36 @@ class Application:
             Application.selected_page.quit()
 
     @staticmethod
-    @_Events.new(_VIDEORESIZE)
-    def update_screen():
-        event = _Events.get_current()
-        _Display.set_size(event.w, event.h)
-        if hasattr(Application.selected_page, "update_shapes_pos"):
-            Application.selected_page.update_shapes_pos()
+    @Events.new(VIDEORESIZE)
+    def update_screen(event):
+        Display.set_size(event.w, event.h)
+        Display.update_shapes_layout(Application.selected_page.shapes.layouts)
 
     @staticmethod
-    @_Events.new(_QUIT)
-    @_Keyboard.key_bind_down(_K_LALT, _K_F4)
-    @_Keyboard.key_bind_down(_K_RALT, _K_F4)
-    def stop():
+    @Events.new(QUIT)
+    @Keyboard.key_bind_down(K_LALT, K_F4)
+    @Keyboard.key_bind_down(K_RALT, K_F4)
+    def stop(event=None):
         if hasattr(Application.selected_page, "stop"):
             Application.selected_page.stop()
         Application.running = False
 
     @staticmethod
-    @_Events.new(_MOUSEBUTTONDOWN)
-    def update_mouse_button_down():
-        button = _Events.get_current().button
-        _Mouse.update_button_down(button)
+    @Events.new(MOUSEBUTTONDOWN)
+    def update_mouse_button_down(event):
+        Mouse.update_button_down(event.button)
 
     @staticmethod
-    @_Events.new(_MOUSEBUTTONUP)
-    def update_mouse_button_up():
-        button = _Events.get_current().button
-        _Mouse.update_button_up(button)
+    @Events.new(MOUSEBUTTONUP)
+    def update_mouse_button_up(event):
+        Mouse.update_button_up(event.button)
 
     @staticmethod
-    @_Events.new(_KEYDOWN)
-    def update_keyboard_down():
-        _Keyboard.key_press_down(_Events.get_current())
+    @Events.new(KEYDOWN)
+    def update_keyboard_down(event):
+        Keyboard.key_press_down(event)
 
     @staticmethod
-    @_Events.new(_KEYUP)
-    def update_keyboard_up():
-        _Keyboard.key_press_up(_Events.get_current())
+    @Events.new(KEYUP)
+    def update_keyboard_up(event):
+        Keyboard.key_press_up(event)

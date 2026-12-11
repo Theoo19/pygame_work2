@@ -1,9 +1,8 @@
-from pygame import Color as _Color
-from .basic import SurfaceRect as _SurfaceRect
-from ..mathematics.geometry import Rect as _Rect
-from ..logic.constants import Format as _Format
-from ..logic.common import represent as _represent
-from ..logic.layout import LayoutDefault as _LayoutDefault, LayoutFill as _LayoutFill
+from pygame import Color
+from .basic import SurfaceRect
+from ..mathematics.shapes import Box
+from ..logic.common import represent
+# from ..logic.layout import LayoutDefault
 
 __all__ = ["Group", "StaticGroup", "DynamicGroup", "SurfaceGroup", "RowsGroup", "StackGroup"]
 
@@ -51,10 +50,6 @@ class Group:
         self._update_shapes_x(dx)
         self._update_shapes_y(dy)
 
-    def update_alignment(self, total_width, total_height, x_start=0, y_start=0):
-        for shape in self.shapes:
-            shape.update_alignment(total_width, total_height, x_start, y_start)
-
     def draw(self, surface):
         """Draw shapes of shapes list to a given surface.
 
@@ -87,7 +82,7 @@ class Group:
     def append(self, shape):
         """Add shapes to end of shapes list.
 
-        :param shape: shapes inheriting from Rect class
+        :param shape: shapes inheriting from Box class
         :type shape: _Rect
         """
         self.shapes.append(shape)
@@ -102,7 +97,7 @@ class Group:
     def count(self, shape):
         """Count amount of occurrences of given shapes in shapes list
 
-        :param shape: shapes inheriting from Rect class
+        :param shape: shapes inheriting from Box class
         :type shape: _Rect
         :return: amount of occurrences
         :rtype: int
@@ -112,7 +107,7 @@ class Group:
     def extend(self, shapes):
         """Extend shapes list with additional shapes list.
 
-        :param shapes: list of shapes inheriting from Rect class
+        :param shapes: list of shapes inheriting from Box class
         :type shapes: list of _Rect
         """
         self.shapes.extend(shapes)
@@ -122,7 +117,7 @@ class Group:
     def index(self, shape, start=0, stop=0):
         """Find index of given shapes.
 
-        :param shape: shapes inheriting from Rect class, to be searched in shapes list
+        :param shape: shapes inheriting from Box class, to be searched in shapes list
         :type shape: _Rect
         :param start: starting point in search
         :type start: int
@@ -138,7 +133,7 @@ class Group:
 
         :param index: index in shapes list
         :type index: int
-        :param shape: shapes inheriting from Rect class
+        :param shape: shapes inheriting from Box class
         :type shape: _Rect
         """
         self.shapes.insert(index, shape)
@@ -157,7 +152,7 @@ class Group:
     def remove(self, shape):
         """Remove shapes from shapes list by object.
 
-        :param shape: shapes inheriting from Rect class to remove
+        :param shape: shapes inheriting from Box class to remove
         :type shape: _Rect
         """
         self.shapes.remove(shape)
@@ -171,7 +166,7 @@ class Group:
         """Set certain shape depending on the key.
         :param key: index for self.shapes
         :type key: int
-        :param value: shapes inheriting from Rect class
+        :param value: shapes inheriting from Box class
         :type value: _Rect
         """
         self.shapes[key] = value
@@ -183,7 +178,7 @@ class Group:
 
         :param item: index for self.shapes
         :type item: int
-        :return: shapes inheriting from Rect class
+        :return: shapes inheriting from Box class
         :rtype: _Rect
         """
         return self.shapes[item]
@@ -208,7 +203,7 @@ class Group:
     def __next__(self):
         """Progress iteration sequence.
 
-        :return: next shapes inheriting from Rect class of shapes list
+        :return: next shapes inheriting from Box class of shapes list
         :rtype: _Rect
         """
         if self.__index < len(self.shapes):
@@ -224,12 +219,12 @@ class Group:
         :return: description of own attributes
         :rtype: str
         """
-        return _represent("shapes_amount", len(self))
+        return represent("shapes_amount", len(self))
 
 
-class StaticGroup(Group, _Rect):
-    def __init__(self, x, y, x_mode, y_mode, shapes, width, height):
-        """Initiate StaticGroup object, inheriting from Group and Rect class.
+class StaticGroup(Group, Box):
+    def __init__(self, x, y, shapes, width, height):
+        """Initiate StaticGroup object, inheriting from Group and Box class.
 
         The StaticGroup x- and y-coordinate will be defined as the given x- and y-parameters. The x- and y-coordinates
         of the shapes will be treated as an additional change to their final x- and y-coordinates. This means the
@@ -239,11 +234,7 @@ class StaticGroup(Group, _Rect):
         :type x: float
         :param y: y-coordinate
         :type y: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
-        :param shapes: list of shapes inheriting from Rect class
+        :param shapes: list of shapes inheriting from Box class
         :type shapes: list of _Rect
         :param width: length along x-axis
         :type width: float
@@ -251,7 +242,7 @@ class StaticGroup(Group, _Rect):
         :type height: float
         """
         Group.__init__(self, *shapes)
-        _Rect.__init__(self, x, y, width, height, x_mode, y_mode)
+        Box.__init__(self, x, y, width, height)
         self._update_group_dimensions()
 
     # TODO: unify this with RowsGroup
@@ -267,56 +258,12 @@ class StaticGroup(Group, _Rect):
         pass
 
     def _update_width(self):
-        """Update size of DynamicGroup to accurately reflect the dimensions of shapes in list.
-
-        If there are shapes, then:
-            width_max_1 is the largest width of all shapes
-            width_max_2 is the largest distance between self.x and shapes.x2 for all shapes with mode "Layout.default"
-            (This means self.x, self.y should already be defined when executing this function)
-            width_max is the largest out of max_width_1 and max_width_2
-        If there are no shapes, then:
-            width_max, height_max are 0
-        width and height will be set to width_max and height_max if DynamicGroup modes aren't "Layout.fill".
-        """
-        if len(self.shapes) > 0:
-            max_widths_1 = set(shape.width for shape in self.shapes if type(shape.x_mode) is not _LayoutFill)
-            max_widths_2 = set(shape.x2 - self.x for shape in self.shapes if type(shape.x_mode) is _LayoutDefault)
-            max_widths = max_widths_1 | max_widths_2
-            if len(max_widths) > 0:
-                width_max = max(max_widths)
-            else:
-                width_max = 0
-        else:
-            width_max = 0
-
-        if self.x_mode != _Format.fill:
-            _Rect.set_width(self, width_max)
+        """Set the width so it reaches the right edge of the furthest shape (0 without shapes)."""
+        Box.set_width(self, max((shape.x2 - self.x for shape in self.shapes), default=0))
 
     def _update_height(self):
-        """Update size of DynamicGroup to accurately reflect the dimensions of shapes in list.
-
-        If there are shapes, then:
-            height_max_1 is the largest height of all shapes
-            height_max_2 is the largest distance between self.y and shapes.y2 for all shapes with mode "Layout.default"
-            (This means self.x, self.y should already be defined when executing this function)
-            height_max is the largest out of max_height_1 and max_height_2
-        If there are no shapes, then:
-            width_max, height_max are 0
-        width and height will be set to width_max and height_max if DynamicGroup modes aren't "Layout.fill".
-        """
-        if len(self.shapes) > 0:
-            max_heights_1 = set(shape.height for shape in self.shapes if type(shape.y_mode) is not _LayoutFill)
-            max_heights_2 = set(shape.y2 - self.y for shape in self.shapes if type(shape.y_mode) is _LayoutDefault)
-            max_heights = max_heights_1 | max_heights_2
-            if len(max_heights) > 0:
-                height_max = max(max_heights)
-            else:
-                height_max = 0
-        else:
-            height_max = 0
-
-        if self.y_mode != _Format.fill:
-            _Rect.set_height(self, height_max)
+        """Set the height so it reaches the bottom edge of the lowest shape (0 without shapes)."""
+        Box.set_height(self, max((shape.y2 - self.y for shape in self.shapes), default=0))
 
     def _update_size(self):
         self._update_width()
@@ -324,9 +271,8 @@ class StaticGroup(Group, _Rect):
 
     # TODO: update to work with self.rows instead
     def _update_shape_alignment(self):
-        """Update the dimensions of shapes within StaticGroup using x_mode and y_mode to specify their alignment."""
-        for shape in self.shapes:
-            shape.update_alignment_in_rect(self)
+        """Position shapes within the group. Groups don't by default; subclasses that arrange their shapes do."""
+        pass
 
     def _update_group_dimensions(self):
         """Update position of StaticGroup. Update size of StaticGroup. Update dimensions of shapes in StaticGroup."""
@@ -342,7 +288,7 @@ class StaticGroup(Group, _Rect):
         :type x: float
         """
         self._update_shapes_x(x - self.x)
-        _Rect.set_x(self, x)
+        Box.set_x(self, x)
 
     # TODO: change _update_shapes_y to work with self.rows
     def set_y(self, y):
@@ -352,7 +298,7 @@ class StaticGroup(Group, _Rect):
         :type y: float
         """
         self._update_shapes_y(y - self.y)
-        _Rect.set_y(self, y)
+        Box.set_y(self, y)
 
     # TODO: change _update_shapes_pos to work with self.rows
     def set_pos(self, x, y):
@@ -364,8 +310,8 @@ class StaticGroup(Group, _Rect):
         :type y: float
         """
         self._update_shapes_pos(x - self.x, y - self.y)
-        _Rect.set_x(self, x)
-        _Rect.set_y(self, y)
+        Box.set_x(self, x)
+        Box.set_y(self, y)
 
     # TODO: only _update_shape_alignment() should be changed (note already made)
     def set_width(self, width):
@@ -374,7 +320,7 @@ class StaticGroup(Group, _Rect):
         :param width: new value width
         :type width: float
         """
-        _Rect.set_width(self, width)
+        Box.set_width(self, width)
         self._update_shape_alignment()
 
     def set_height(self, height):
@@ -383,7 +329,7 @@ class StaticGroup(Group, _Rect):
         :param height: new value height
         :type height: float
         """
-        _Rect.set_height(self, height)
+        Box.set_height(self, height)
         self._update_shape_alignment()
 
     def set_size(self, width, height):
@@ -394,24 +340,7 @@ class StaticGroup(Group, _Rect):
         :param height: new value height
         :type height: float
         """
-        _Rect.set_size(self, width, height)
-        self._update_shape_alignment()
-
-    def update_alignment(self, total_width, total_height, x_start=0, y_start=0):
-        """Update the dimensions of the shapes within a given rect using x_mode and y_mode to specify their alignment.
-
-        Update shapes accordingly.
-
-        :param total_width: width of the square in which this shapes is updated
-        :type total_width: float
-        :param total_height: height of the square in which this shapes is updated
-        :type total_height: float
-        :param x_start: starting x-coordinate of the square in which this shapes is updated
-        :type x_start: float
-        :param y_start: starting y-coordinate of the square in which this shapes is updated
-        :type y_start: float
-        """
-        _Rect.update_alignment(self, total_width, total_height, x_start, y_start)
+        Box.set_size(self, width, height)
         self._update_shape_alignment()
 
     def __repr__(self):
@@ -420,13 +349,13 @@ class StaticGroup(Group, _Rect):
         :return: description of own attributes
         :rtype: str
         """
-        return _represent("x y width height shapes_amount", self.x, self.y, self.width, self.height, len(self))
+        return represent("x y width height shapes_amount", self.x, self.y, self.width, self.height, len(self))
 
 
 class DynamicGroup(StaticGroup):
     """A class to represent a collection of shapes in two-dimensional space."""
 
-    def __init__(self, x, y, x_mode, y_mode, shapes, width, height):
+    def __init__(self, x, y, shapes, width, height):
         """Initiate DynamicGroup object, inheriting from StaticGroup class.
 
         The DynamicGroup x- and y-coordinate will be defined by the shapes in the shapes list. The given x- and
@@ -437,80 +366,44 @@ class DynamicGroup(StaticGroup):
         :type x: float
         :param y: y-coordinate
         :type y: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
-        :param shapes: list of shapes inheriting from Rect class
+        :param shapes: list of shapes inheriting from Box class
         :type shapes: list of _Rect
         :param width: length along x-axis
         :type width: float
         :param height: length along y-axis
         :type height: float
         """
-        StaticGroup.__init__(self, 0, 0, x_mode, y_mode, shapes, width, height)
+        StaticGroup.__init__(self, 0, 0, shapes, width, height)
         self.move(x, y)
 
     def _update_added_shapes(self, *shapes):
         pass
 
     def _update_pos(self):
-        """Update position of DynamicGroup to accurately reflect the dimensions of shapes in list.
-
-        If there are shapes with x_mode "Layout.default", x_min will be the smallest x-coordinate of those shapes.
-        If there are shapes with y_mode "Layout.default", y_min will be the smallest y-coordinate of those shapes.
-
-        If there are no shapes with that x_mode, x_min will be self.x.
-        If there are no shapes with that y_mode, y_min will be self.y.
-
-        The x- and y-coordinate of the DynamicGroup will then be updated. If it has an x_mode "Layout.middle", it will
-        get corrected a dx amount. If it has an y_mode "Layout.middle", it will be corrected a dy amount.
-        """
-        x_mode_default_x = list(shape.x for shape in self.shapes if type(shape.x_mode) is _LayoutDefault)
-        y_mode_default_y = list(shape.y for shape in self.shapes if type(shape.y_mode) is _LayoutDefault)
-
-        if len(x_mode_default_x) > 0:
-            x_min = min(x_mode_default_x)
-        else:
-            x_min = self.x
-        if len(y_mode_default_y) > 0:
-            y_min = min(y_mode_default_y)
-        else:
-            y_min = self.y
-
-        dx = self.x - x_min
-        dy = self.y - y_min
-        _Rect.set_x(self, x_min)
-        _Rect.set_y(self, y_min)
-        if self.x_mode == _Format.middle:
-            self.move_x(dx)
-        if self.y_mode == _Format.middle:
-            self.move_y(dy)
+        """Move the DynamicGroup to the top-left corner of its shapes (or keep its position without shapes)."""
+        Box.set_x(self, min((shape.x for shape in self.shapes), default=self.x))
+        Box.set_y(self, min((shape.y for shape in self.shapes), default=self.y))
 
 
-class SurfaceGroup(_SurfaceRect, DynamicGroup):
+class SurfaceGroup(SurfaceRect, DynamicGroup):
     """A class to represent a collection of shapes using a SurfaceRect in two-dimensional space."""
 
-    def __init__(self, x, y, x_mode, y_mode, shapes, width, height):
+    def __init__(self, x, y, shapes, width, height):
         """Initiate Group object, inheriting from SurfaceRect and DynamicGroup class.
 
         :param x: x-coordinate
         :type x: float
         :param y: y-coordinate
         :type y: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
-        :param shapes: list of shapes inheriting from Rect class
+        :param shapes: list of shapes inheriting from Box class
         :type shapes: list of _Rect
         :param width: length along x-axis
         :type width: float
         :param height: length along y-axis
         :type height: float
         """
-        _SurfaceRect.__init__(self, x, y, x_mode, y_mode, width, height)
-        DynamicGroup.__init__(self, x, y, x_mode, y_mode, shapes, width, height)
+        SurfaceRect.__init__(self, x, y, width, height)
+        DynamicGroup.__init__(self, x, y, shapes, width, height)
         self._update_draw()
 
     def _update_size(self):
@@ -522,7 +415,7 @@ class SurfaceGroup(_SurfaceRect, DynamicGroup):
 
     def _update_draw(self):
         """Update surface by clearing it and redrawing all the shapes from shapes list."""
-        self.fill(_Color(0, 0, 0, 0))
+        self.fill(Color(0, 0, 0, 0))
         for shape in self.shapes:
             shape.move(-self.x, -self.y)
             shape.draw(self)
@@ -540,7 +433,7 @@ class SurfaceGroup(_SurfaceRect, DynamicGroup):
         :type x: float
         """
         self._update_shapes_x(x - self.x)
-        _SurfaceRect.set_x(self, x)
+        SurfaceRect.set_x(self, x)
 
     def set_y(self, y):
         """Set y-coordinate to a given value and update shapes accordingly.
@@ -549,7 +442,7 @@ class SurfaceGroup(_SurfaceRect, DynamicGroup):
         :type y: float
         """
         self._update_shapes_y(y - self.y)
-        _SurfaceRect.set_y(self, y)
+        SurfaceRect.set_y(self, y)
 
     def set_width(self, width):
         """Set width to a given value and update shapes accordingly. Update surface accordingly.
@@ -557,7 +450,7 @@ class SurfaceGroup(_SurfaceRect, DynamicGroup):
         :param width: new value width
         :type width: float
         """
-        _SurfaceRect.set_width(self, width)
+        SurfaceRect.set_width(self, width)
         self._update_size()
         self._update_shape_alignment()
 
@@ -567,7 +460,7 @@ class SurfaceGroup(_SurfaceRect, DynamicGroup):
         :param height: new value height
         :type height: float
         """
-        _SurfaceRect.set_height(self, height)
+        SurfaceRect.set_height(self, height)
         self._update_size()
         self._update_shape_alignment()
 
@@ -579,27 +472,9 @@ class SurfaceGroup(_SurfaceRect, DynamicGroup):
         :param height: new value height
         :type height: float
         """
-        _SurfaceRect.set_size(self, width, height)
+        SurfaceRect.set_size(self, width, height)
         self._update_size()
         self._update_shape_alignment()
-
-    def update_alignment(self, total_width, total_height, x_start=0, y_start=0):
-        """Update the dimensions of the shapes within a given rect using x_mode and y_mode to specify their alignment.
-
-        Update shapes accordingly. Update surface accordingly.
-
-        :param total_width: width of the square in which this shapes is updated
-        :type total_width: float
-        :param total_height: height of the square in which this shapes is updated
-        :type total_height: float
-        :param x_start: starting x-coordinate of the square in which this shapes is updated
-        :type x_start: float
-        :param y_start: starting y-coordinate of the square in which this shapes is updated
-        :type y_start: float
-        """
-        _SurfaceRect.update_alignment(self, total_width, total_height, x_start, y_start)
-        self._update_shape_alignment()
-        self._update_draw()
 
     def loop_behavior(self):
         """Code behavior of the shapes during the loop of the application.
@@ -621,7 +496,7 @@ class SurfaceGroup(_SurfaceRect, DynamicGroup):
 class RowsGroup(StaticGroup):
     """A class to represent a collection of shapes sorted into rows in two-dimensional space."""
 
-    def __init__(self, x, y, x_mode, y_mode, shapes, max_length, row_mode, shapes_mode, horizontal=True, dist_x=0,
+    def __init__(self, x, y, shapes, max_length, row_mode, shapes_mode, horizontal=True, dist_x=0,
                  dist_y=0):
         """Initiate RowsGroup object, inheriting from StaticGroup class.
 
@@ -633,18 +508,14 @@ class RowsGroup(StaticGroup):
         :type x: float
         :param y: y-coordinate
         :type y: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
-        :param shapes: list of shapes inheriting from Rect class
+        :param shapes: list of shapes inheriting from Box class
         :type shapes: list of _Rect
         :param max_length: maximum length of the row (maximum width or height depending on horizontal)
         :type max_length: float
         :param row_mode: alignment type along x- or y-axis of the rows within given rect
-        :type row_mode: _LayoutDefault or int
+        :type row_mode: Align (a layout object would be bound to one shape, so an Align value is needed here)
         :param shapes_mode: alignment type along x- or y-axis of all the shapes within given row
-        :type shapes_mode: _LayoutDefault or int
+        :type shapes_mode: Align
         :param horizontal: specifies if rows are horizontal or vertical
         :type horizontal: bool
         :param dist_x: horizontal distance between shapes
@@ -661,7 +532,8 @@ class RowsGroup(StaticGroup):
         self.dist_x = dist_x
         self.dist_y = dist_y
 
-        StaticGroup.__init__(self, x, y, x_mode, y_mode, shapes, 0, 0)
+        StaticGroup.__init__(self, x, y, shapes, 0, 0)
+        self.update_rows_alignment()
 
     def _update_shapes_x(self, dx):
         """Move all x-coordinates of rows a given amount.
@@ -685,10 +557,23 @@ class RowsGroup(StaticGroup):
         for row in self.rows:
             row.move_y(dy)
 
-    def _update_shape_alignment(self):
-        """Update the dimensions of rows within RowsGroup using x_mode and y_mode to specify their alignment."""
-        for row in self.rows:
-            row.update_alignment_in_rect(self)
+    def _update_shape_alignment(self): ...
+        # """Position the rows within the RowsGroup using row_mode."""
+        # for row in self.rows:
+        #     layout = LayoutDefault.from_variable(self.row_mode, row)
+        #     if self.horizontal:
+        #         layout.align_from_rect_x(self)
+        #     else:
+        #         layout.align_from_rect_y(self)
+
+    def _align_row_shapes(self, row): ...
+        # """Position the shapes of a row within that row using shapes_mode."""
+        # for shape in row.shapes:
+            # layout = LayoutDefault.from_variable(self.shapes_mode, shape)
+            # if self.horizontal:
+                # layout.align_from_rect_y(row)
+            # else:
+                # layout.align_from_rect_x(row)
 
     def update_rows_alignment(self):
         """Sort all the shapes into rows based on their width or height. Update dimensions of RowsGroup accordingly.
@@ -698,61 +583,43 @@ class RowsGroup(StaticGroup):
         max_length = max(self.max_length, self.width if self.horizontal else self.height)
         width = 0
         height = 0
-        if self.horizontal:
-            row = StaticGroup(self.x, self.y, self.row_mode, 0, [], 0, 0)
-        else:
-            row = StaticGroup(self.x, self.y, 0, self.row_mode, [], 0, 0)
+        row = StaticGroup(self.x, self.y, [], 0, 0)
 
         for shape in self.shapes:
             if self.horizontal:
-                shape.set_y_mode(self.shapes_mode)
                 if width + shape.width > max_length and len(row) > 0:
+                    self._align_row_shapes(row)
                     self.rows.append(row)
                     width = 0
                     height += row.height
-                    row = StaticGroup(self.x, self.y + height, self.row_mode, 0, [], 0, 0)
+                    row = StaticGroup(self.x, self.y + height, [], 0, 0)
                 shape.set_pos(width, 0)
                 width += shape.width + self.dist_x
             else:
-                shape.set_x_mode(self.shapes_mode)
                 if height + shape.height > max_length and len(row) > 0:
+                    self._align_row_shapes(row)
                     self.rows.append(row)
                     height = 0
                     width += row.width
-                    row = StaticGroup(self.x + width, self.y, 0, self.row_mode, [], 0, 0)
+                    row = StaticGroup(self.x + width, self.y, [], 0, 0)
                 shape.set_pos(0, height)
                 height += shape.height + self.dist_y
             row.append(shape)
+        self._align_row_shapes(row)
         self.rows.append(row)
         if self.horizontal:
             self.set_size(max_length, height + row.height)
         else:
             self.set_size(width + row.width, max_length)
 
-    def update_alignment(self, total_width, total_height, x_start=0, y_start=0):
-        """Update the dimensions of the shapes within a given rect using x_mode and y_mode to specify their alignment.
-
-        Update shapes accordingly.
-
-        :param total_width: width of the square in which this shapes is updated
-        :type total_width: float
-        :param total_height: height of the square in which this shapes is updated
-        :type total_height: float
-        :param x_start: starting x-coordinate of the square in which this shapes is updated
-        :type x_start: float
-        :param y_start: starting y-coordinate of the square in which this shapes is updated
-        :type y_start: float
-        """
-        _Rect.update_alignment(self, total_width, total_height, x_start, y_start)
-        self.update_rows_alignment()
-
 
 class StackGroup(StaticGroup):
     # TODO: not done yet, StackGroup.append() and other functions do not yet work
-    def __init__(self, x, y, x_mode, y_mode, shapes, horizontal=True, dist=0):
+    def __init__(self, x, y, shapes, horizontal=True, dist=0):
         self.horizontal = horizontal
         self.dist = dist
-        StaticGroup.__init__(self, x, y, x_mode, y_mode, shapes, 0, 0)
+        StaticGroup.__init__(self, x, y, shapes, 0, 0)
+        self.update_stack_alignment()
 
     # def _update_group_dimensions(self):
     #     pass
@@ -770,8 +637,3 @@ class StackGroup(StaticGroup):
                 y += shape.height + self.dist
         self._update_pos()
         self._update_size()
-
-    def update_alignment(self, total_width, total_height, x_start=0, y_start=0):
-        _Rect.update_alignment(self, total_width, total_height, x_start, y_start)
-        self.update_stack_alignment()
-        self._update_shape_alignment()

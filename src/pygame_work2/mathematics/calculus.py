@@ -1,4 +1,4 @@
-from math import pi as _pi, sin as _sin, cos as _cos, log as _log
+from math import pi, sin, cos, log
 
 __all__ = ["AbstractChange", "LinearChange", "ParabolaChange", "TrigChange", "ExponentialChange"]
 
@@ -125,7 +125,7 @@ class TrigChange(AbstractChange):
         :param ticks: time it takes to get the total difference
         :type ticks: int
         """
-        self.__a = _pi / ticks
+        self.__a = pi / ticks
         self.__b = difference / 2
 
     def a(self, t):
@@ -138,7 +138,7 @@ class TrigChange(AbstractChange):
         :return: acceleration
         :rtype: float
         """
-        return self.__b * self.__a**2 * _cos(self.__a * t)
+        return self.__b * self.__a**2 * cos(self.__a * t)
 
     def v(self, t):
         """Get speed based on elapsed time.
@@ -150,7 +150,7 @@ class TrigChange(AbstractChange):
         :return: speed
         :rtype: float
         """
-        return self.__b * self.__a * _sin(self.__a * t)
+        return self.__b * self.__a * sin(self.__a * t)
 
     def s(self, t):
         """Get distance based on elapsed time.
@@ -160,7 +160,7 @@ class TrigChange(AbstractChange):
         :return: distance
         :rtype: float
         """
-        return self.__b * (1 - _cos(self.__a * t))
+        return self.__b * (1 - cos(self.__a * t))
 
 
 class ExponentialChange(AbstractChange):
@@ -190,7 +190,7 @@ class ExponentialChange(AbstractChange):
         :return: acceleration
         :rtype: float
         """
-        return self.__b * self.__a**t * _log(self.__a)**2
+        return self.__b * self.__a**t * log(self.__a)**2
 
     def v(self, t):
         """Get speed based on elapsed time.
@@ -202,7 +202,7 @@ class ExponentialChange(AbstractChange):
         :return: speed
         :rtype: float
         """
-        return self.__b * self.__a**t * _log(self.__a)
+        return self.__b * self.__a**t * log(self.__a)
 
     def s(self, t):
         """Get distance based on elapsed time.

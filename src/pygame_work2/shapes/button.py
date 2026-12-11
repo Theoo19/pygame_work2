@@ -1,13 +1,9 @@
-from .basic import SurfaceRect as _SurfaceRect, FilledRect as _FilledRect, FilledCircle as _FilledCircle, \
-     FilledPolygon as _FilledPolygon
-from ..mathematics.geometry import Rect as _Rect
-from .collection import SurfaceGroup as _Group
-from ..pc_input.mouse import Mouse as _Mouse, MouseObject as _MouseObject
-from ..logic.constants import ButtonState as _ButtonState, MouseButtonType as _MouseButtonType
-from ..logic.loaders import FunctionLoader as _FunctionLoader
-from ..logic.layout import LayoutDefault as _LayoutDefault
-from pygame import Color as _Color, Surface as _Surface
-from collections.abc import Sequence as _Sequence
+from .basic import SurfaceRect, FilledRect, FilledCircle, FilledPolygon
+from .collection import SurfaceGroup
+from ..pc_input.mouse import Mouse
+from ..logic.constants import ButtonState, MouseButton
+from ..logic.loaders import FunctionLoader
+from pygame import Color
 
 __all__ = [
     "AbstractButton",
@@ -34,13 +30,13 @@ class AbstractButton:
         :param hover_function: object to store function and needed parameters, called when button is hovered over
         :type hover_function: _FunctionLoader or _Sequence or function or None
         """
-        self.press_up_function = _FunctionLoader.from_variable(press_up_function)
-        self.press_down_function = _FunctionLoader.from_variable(press_down_function)
-        self.pressed_function = _FunctionLoader.from_variable(pressed_function)
-        self.hover_function = _FunctionLoader.from_variable(hover_function)
+        self.press_up_function = FunctionLoader.from_variable(press_up_function)
+        self.press_down_function = FunctionLoader.from_variable(press_down_function)
+        self.pressed_function = FunctionLoader.from_variable(pressed_function)
+        self.hover_function = FunctionLoader.from_variable(hover_function)
         self.mouse_hover = False
         self.mouse_click = False
-        self.state_change = _ButtonState.default
+        self.state_change = ButtonState.DEFAULT
 
     def _update_state(self):
         """Update the visual representation of the button state using the state_change attribute.
@@ -50,7 +46,7 @@ class AbstractButton:
         """
         pass
 
-    def collide_point(self, mouse_object=_Mouse):
+    def collide_point(self, mouse_object=Mouse):
         """Check if a point is within the defined area of the button.
 
         Template to be inherited and modified for visual button classes. If there is a collision, it should return True.
@@ -60,7 +56,7 @@ class AbstractButton:
         """
         return False
 
-    def mouse_states(self, mouse_object=_Mouse, mouse_button_type=_MouseButtonType.left):
+    def mouse_states(self, mouse_object=Mouse, mouse_button_type=MouseButton.LEFT):
         """Update the state_change attribute according to the point position and the mouse button states.
 
         Detect any changes in the state of the button. There is a state change if:
@@ -87,48 +83,44 @@ class AbstractButton:
         """
 
         mouse_button = mouse_object.get_button(mouse_button_type)
-        self.state_change = _ButtonState.none
+        self.state_change = ButtonState.NONE
         if self.collide_point(mouse_object):
             self.hover_function.execute()
             if not self.mouse_hover:
                 self.mouse_hover = True
-                self.state_change = _ButtonState.hover
+                self.state_change = ButtonState.HOVER
             if mouse_button.get_press_down():
                 self.mouse_click = True
-                self.state_change = _ButtonState.click
+                self.state_change = ButtonState.CLICK
                 self.press_down_function.execute()
             elif self.mouse_click:
                 if mouse_button .get_press_up():
                     self.mouse_click = False
-                    self.state_change = _ButtonState.hover
+                    self.state_change = ButtonState.HOVER
                     self.press_up_function.execute()
                 else:
                     self.pressed_function.execute()
         elif self.mouse_hover:
             self.mouse_hover = False
             self.mouse_click = False
-            self.state_change = _ButtonState.default
+            self.state_change = ButtonState.DEFAULT
         self._update_state()
-        return self.state_change != _ButtonState.none
+        return self.state_change != ButtonState.NONE
 
     def loop_behavior(self):
         """Code behavior of the shapes during the loop of the application."""
         return self.mouse_states()
 
 
-class SurfaceButton(AbstractButton, _SurfaceRect):
+class SurfaceButton(AbstractButton, SurfaceRect):
     """A class to represent a rectangular button with a two-dimensional color-array in two-dimensional space."""
 
-    def __init__(self, x, y, x_mode, y_mode, width, height, state_surfaces, press_up_function, press_down_function,
+    def __init__(self, x, y, width, height, state_surfaces, press_up_function, press_down_function,
                  pressed_function, hover_function):
         """Initiate SurfaceButton object, inheriting from AbstractButton and SurfaceRect class.
 
         :type x: float
         :type y: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :type width: float
         :type height: float
         :param state_surfaces: surface to display depending on the state of the button (default / hover / click)
@@ -138,32 +130,32 @@ class SurfaceButton(AbstractButton, _SurfaceRect):
         :type pressed_function: _FunctionLoader or _Sequence or function or None
         :type hover_function: _FunctionLoader or _Sequence or function or None
         """
-        _SurfaceRect.__init__(self, x, y, x_mode, y_mode, width, height)
+        SurfaceRect.__init__(self, x, y, width, height)
         AbstractButton.__init__(self, press_up_function, press_down_function, pressed_function, hover_function)
         self.state_surfaces = state_surfaces
         self._update_state()
 
     def _update_state(self):
         """Update the visual representation (surface) of the button state using the state_change attribute."""
-        if self.state_change != _ButtonState.none:
+        if self.state_change != ButtonState.NONE:
             try:
-                _SurfaceRect.set_surface(self, self.state_surfaces[self.state_change])
+                SurfaceRect.set_surface(self, self.state_surfaces[self.state_change])
             except IndexError:
                 pass
 
-    def collide_point(self, mouse_object=_Mouse):
+    def collide_point(self, mouse_object=Mouse):
         """Check if a point is within the defined area of the button.
 
         :type mouse_object: _MouseObject
         :rtype: bool
         """
-        return _SurfaceRect.collide_point(self, mouse_object)
+        return SurfaceRect.collide_point(self, mouse_object)
 
 
-class RectButton(AbstractButton, _FilledRect):
+class RectButton(AbstractButton, FilledRect):
     """A class to represent a rectangular button with color in two-dimensional space."""
 
-    def __init__(self, x, y, width, height, x_mode, y_mode, color, press_up_function, press_down_function,
+    def __init__(self, x, y, width, height, color, press_up_function, press_down_function,
                  pressed_function, hover_function):
         """Initiate RectButton object, inheriting from AbstractButton and Rectangle class.
 
@@ -171,10 +163,6 @@ class RectButton(AbstractButton, _FilledRect):
         :type y: float
         :type width: float
         :type height: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :param color: RGB color
         :type color: _Color or (int, int, int)
         :type press_up_function: _FunctionLoader or _Sequence or function or None
@@ -182,29 +170,29 @@ class RectButton(AbstractButton, _FilledRect):
         :type pressed_function: _FunctionLoader or _Sequence or function or None
         :type hover_function: _FunctionLoader or _Sequence or function or None
         """
-        _FilledRect.__init__(self, x, y, width, height, x_mode, y_mode, color)
+        FilledRect.__init__(self, x, y, width, height, color)
         AbstractButton.__init__(self, press_up_function, press_down_function, pressed_function, hover_function)
         self.default_color = self.color
-        self.hover_color = self.default_color + _Color(40, 40, 40, 0)
-        self.click_color = self.default_color - _Color(30, 30, 30, 0)
+        self.hover_color = self.default_color + Color(40, 40, 40, 0)
+        self.click_color = self.default_color - Color(30, 30, 30, 0)
         self._update_state()
 
     def _update_state(self):
         """Update the visual representation (color) of the button state using the state_change attribute."""
-        if self.state_change == _ButtonState.default:
+        if self.state_change == ButtonState.DEFAULT:
             self.color = self.default_color
-        elif self.state_change == _ButtonState.hover:
+        elif self.state_change == ButtonState.HOVER:
             self.color = self.hover_color
-        elif self.state_change == _ButtonState.click:
+        elif self.state_change == ButtonState.CLICK:
             self.color = self.click_color
 
-    def collide_point(self, mouse_object=_Mouse):
+    def collide_point(self, mouse_object=Mouse):
         """Check if a point is within the defined area of the button.
 
         :type mouse_object: _MouseObject
         :rtype: bool
         """
-        return _FilledRect.collide_point(self, mouse_object)
+        return FilledRect.collide_point(self, mouse_object)
 
     def set_color(self, color, update_hover_click=True):
         """Set color to certain value and update hover- and click-color.
@@ -216,8 +204,8 @@ class RectButton(AbstractButton, _FilledRect):
         """
         self.default_color = color
         if update_hover_click:
-            self.hover_color = self.default_color + _Color(40, 40, 40, 0)
-            self.click_color = self.default_color - _Color(30, 30, 30, 0)
+            self.hover_color = self.default_color + Color(40, 40, 40, 0)
+            self.click_color = self.default_color - Color(30, 30, 30, 0)
         if self.mouse_click:
             self.color = self.click_color
         elif self.mouse_hover:
@@ -226,20 +214,16 @@ class RectButton(AbstractButton, _FilledRect):
             self.color = self.default_color
 
 
-class CircleButton(RectButton, _FilledCircle):
+class CircleButton(RectButton, FilledCircle):
     """A class to represent a circular button with color in two-dimensional space."""
 
-    def __init__(self, x, y, radius, x_mode, y_mode, color, press_up_function, press_down_function, pressed_function,
+    def __init__(self, x, y, radius, color, press_up_function, press_down_function, pressed_function,
                  hover_function):
         """Initiate RectButton object, inheriting from AbstractButton and Rectangle class.
 
         :type x: float
         :type y: float
         :type radius: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :param color: RGB color
         :type color: _Color or (int, int, int)
         :type press_up_function: _FunctionLoader or _Sequence or function or None
@@ -247,8 +231,8 @@ class CircleButton(RectButton, _FilledCircle):
         :type pressed_function: _FunctionLoader or _Sequence or function or None
         :type hover_function: _FunctionLoader or _Sequence or function or None
         """
-        _FilledCircle.__init__(self, x, y, radius, x_mode, y_mode, color)
-        RectButton.__init__(self, x, y, radius * 2, radius * 2, x_mode, y_mode, color, press_up_function,
+        FilledCircle.__init__(self, x, y, radius, color)
+        RectButton.__init__(self, x, y, radius * 2, radius * 2, color, press_up_function,
                             press_down_function, pressed_function, hover_function)
 
     def draw(self, surface):
@@ -256,31 +240,27 @@ class CircleButton(RectButton, _FilledCircle):
 
         :type surface: _Surface
         """
-        _FilledCircle.draw(self, surface)
+        FilledCircle.draw(self, surface)
 
-    def collide_point(self, mouse_object=_Mouse):
+    def collide_point(self, mouse_object=Mouse):
         """Check if a point is within the defined area of the button.
 
         :type mouse_object: _MouseObject
         :rtype: bool
         """
-        return _FilledCircle.collide_point(self, mouse_object)
+        return FilledCircle.collide_point(self, mouse_object)
 
 
-class PolygonButton(_FilledPolygon, RectButton):
+class PolygonButton(FilledPolygon, RectButton):
     """A class to represent a polygon button with color in two-dimensional space."""
 
-    def __init__(self, x, y, points, x_mode, y_mode, color, press_up_function, press_down_function, pressed_function,
+    def __init__(self, x, y, points, color, press_up_function, press_down_function, pressed_function,
                  hover_function):
         """Initiate PolygonButton object, inheriting from RectButton and Polygon class.
 
         :type x: float
         :type y: float
         :type points: list of Point or tuple of Point
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :param color: RGB color
         :type color: _Color or (int, int, int)
         :type press_up_function: _FunctionLoader or _Sequence or function or None
@@ -289,39 +269,35 @@ class PolygonButton(_FilledPolygon, RectButton):
         :type hover_function: _FunctionLoader or _Sequence or function or None
         """
 
-        RectButton.__init__(self, x, y, 0, 0, x_mode, y_mode, color, press_up_function,
+        RectButton.__init__(self, x, y, 0, 0, color, press_up_function,
                             press_down_function, pressed_function, hover_function)
-        _FilledPolygon.__init__(self, x, y, points, x_mode, y_mode, color)
+        FilledPolygon.__init__(self, x, y, points, color)
 
     def draw(self, surface):
         """Draw Polygon to a given surface.
 
         :type surface: _Surface
         """
-        _FilledPolygon.draw(self, surface)
+        FilledPolygon.draw(self, surface)
 
-    def collide_point(self, mouse_object=_Mouse):
+    def collide_point(self, mouse_object=Mouse):
         """Check if a point is within the defined area of the button.
 
         :type mouse_object: _MouseObject
         :rtype: bool
         """
-        return _FilledPolygon.collide_point(self, mouse_object)
+        return FilledPolygon.collide_point(self, mouse_object)
 
 
-class GroupButton(AbstractButton, _Group):
+class GroupButton(AbstractButton, SurfaceGroup):
     """A class to represent a group button with shapes in two-dimensional space."""
 
-    def __init__(self, x, y, x_mode, y_mode, shapes, width, height, press_up_function,
+    def __init__(self, x, y, shapes, width, height, press_up_function,
                  press_down_function, pressed_function, hover_function):
         """Initiate GroupButton object, inheriting from AbstractButton and Group class.
 
         :type x: float
         :type y: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :type shapes: list of _Rect
         :type width: float
         :type height: float
@@ -330,15 +306,15 @@ class GroupButton(AbstractButton, _Group):
         :type pressed_function: _FunctionLoader or _Sequence or function or None
         :type hover_function: _FunctionLoader or _Sequence or function or None
         """
-        _Group.__init__(self, x, y, x_mode, y_mode, shapes, width, height)
+        SurfaceGroup.__init__(self, x, y, shapes, width, height)
         AbstractButton.__init__(self, press_up_function, press_down_function, pressed_function, hover_function)
 
-    def collide_point(self, mouse_object=_Mouse):
+    def collide_point(self, mouse_object=Mouse):
         """Check if a point is within the defined area of the button.
         
         Here the first shapes in the shapes list is chosen to check the collision against. This is to give the ability
         to add shapes to the group that aren't clickable. If the collision of the base shapes doesn't satisfy, a general
-        "Rect" or other shapes with transparent color can be chosen as base_shape to function as collision detection.
+        "Box" or other shapes with transparent color can be chosen as base_shape to function as collision detection.
 
         :type mouse_object: _MouseObject
         :rtype: bool

@@ -1,11 +1,10 @@
-from pygame import transform as _transform, Surface as _Surface, Color as _Color, SRCALPHA as _SRCALPHA, \
-     draw as _draw, image as _image
+import pygame
+from pygame import transform, Surface, Color, SRCALPHA, image
 
-from ..logic.constants import Format as _Format, Default as _Default
-from ..logic.layout import LayoutDefault as _LayoutDefault
+from ..logic.constants import Default, TextStyle
 from ..logic.common import represent, load_font
-from ..mathematics.geometry import Geometry as _Geometry, Collision as _Collision, Rect as _Rect, Line as _Line,\
-     Circle as _Circle, Ellipse as _Ellipse, Polygon as _Polygon
+from ..mathematics import collision, geometry
+from ..mathematics.shapes import Box, Line, Circle, Ellipse, Polygon
 
 __all__ = [
     "SurfaceRect",
@@ -22,27 +21,23 @@ __all__ = [
 ]
 
 
-class SurfaceRect(_Surface, _Rect):
+class SurfaceRect(Surface, Box):
     """A class to represent a rectangle with a two-dimensional color-array in two-dimensional space."""
 
-    def __init__(self, x, y, x_mode, y_mode, width, height):
-        """Initiate SurfaceRect object, inheriting from Surface and Rect class.
+    def __init__(self, x, y, width, height):
+        """Initiate SurfaceRect object, inheriting from Surface and Box class.
 
         :type x: float
         :type y: float
         :type width: float
         :type height: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         """
-        _Rect.__init__(self, x, y, width, height, x_mode, y_mode)
-        _Surface.__init__(self, (self.width, self.height), _SRCALPHA)
+        Box.__init__(self, x, y, width, height)
+        Surface.__init__(self, (self.width, self.height), SRCALPHA)
 
     def _update_surface_type(self):
         """Re-initiate Surface to update width and height"""
-        _Surface.__init__(self, (self.width, self.height), _SRCALPHA)
+        Surface.__init__(self, (self.width, self.height), SRCALPHA)
 
     def _update_surface(self):
         """Copy self, re-initiate Surface to update width and height, then blit copied self on new self"""
@@ -57,7 +52,7 @@ class SurfaceRect(_Surface, _Rect):
         :type surface: _Surface
         """
         self.set_size(surface.get_width(), surface.get_height())
-        self.fill(_Color(0, 0, 0, 0))
+        self.fill(Color(0, 0, 0, 0))
         self.blit(surface, (0, 0))
 
     def move_width(self, d_width):
@@ -65,7 +60,7 @@ class SurfaceRect(_Surface, _Rect):
 
         :type d_width: float
         """
-        _Rect.move_width(self, d_width)
+        Box.move_width(self, d_width)
         self._update_surface()
 
     def move_height(self, d_height):
@@ -73,7 +68,7 @@ class SurfaceRect(_Surface, _Rect):
 
         :type d_height: float
         """
-        _Rect.move_height(self, d_height)
+        Box.move_height(self, d_height)
         self._update_surface()
 
     def move_size(self, d_width, d_height):
@@ -82,7 +77,7 @@ class SurfaceRect(_Surface, _Rect):
         :type d_width: float
         :type d_height: float
         """
-        _Rect.move_size(self, d_width, d_height)
+        Box.move_size(self, d_width, d_height)
         self._update_surface()
 
     def set_width(self, width):
@@ -90,7 +85,7 @@ class SurfaceRect(_Surface, _Rect):
 
         :type width: float
         """
-        _Rect.set_width(self, width)
+        Box.set_width(self, width)
         self._update_surface()
 
     def set_height(self, height):
@@ -98,7 +93,7 @@ class SurfaceRect(_Surface, _Rect):
 
         :type height: float
         """
-        _Rect.set_height(self, height)
+        Box.set_height(self, height)
         self._update_surface()
 
     def set_size(self, width, height):
@@ -107,8 +102,8 @@ class SurfaceRect(_Surface, _Rect):
         :type width: float
         :type height: float
         """
-        _Rect.set_width(self, width)
-        _Rect.set_height(self, height)
+        Box.set_width(self, width)
+        Box.set_height(self, height)
         self._update_surface()
 
     def chop(self, x, y, width, height):
@@ -123,7 +118,7 @@ class SurfaceRect(_Surface, _Rect):
         :param y_bool: flip vertical
         :type y_bool: bool
         """
-        self.set_surface(_transform.flip(self, x_bool, y_bool))
+        self.set_surface(transform.flip(self, x_bool, y_bool))
 
     def rotate(self):
         """Reset self to rotation of its own surface."""
@@ -139,7 +134,7 @@ class SurfaceRect(_Surface, _Rect):
         :type width: float
         :type height: float
         """
-        self.set_surface(_transform.scale(self, (int(width), int(height))))
+        self.set_surface(transform.scale(self, (int(width), int(height))))
 
     def scale2x(self):
         """Reset self to a scaled version (2x) of its own surface."""
@@ -154,7 +149,7 @@ class SurfaceRect(_Surface, _Rect):
 
         :type filename: str
         """
-        _image.save(self, filename)
+        image.save(self, filename)
 
     def tostring(self, str_format, flipped=False):
         """Get string version of own surface.
@@ -165,7 +160,7 @@ class SurfaceRect(_Surface, _Rect):
         :return: string of surface
         :rtype: bytes
         """
-        return _image.tostring(self, str_format, flipped)
+        return image.tostring(self, str_format, flipped)
 
     def draw(self, surface):
         """Draw SurfaceRect to a given surface.
@@ -175,66 +170,54 @@ class SurfaceRect(_Surface, _Rect):
         surface.blit(self, (self.x, self.y))
 
     def collide_point(self, point):
-        """Check if point is within the boundaries of the Rect.
+        """Check if point is within the boundaries of the Box.
 
         :type point: Point
         :rtype: bool
         """
-        return _Collision.surface_point(self, point)
+        return collision.surface_point(self, point)
 
     @staticmethod
-    def from_surface(x, y, x_mode, y_mode, surface):
+    def from_surface(x, y, surface):
         """Create SurfaceRect from existing surface.
 
         :type x: float
         :type y: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :param surface: existing surface to load from
         :type surface: _Surface
         :rtype: SurfaceRect
         """
-        new_surface = SurfaceRect(x, y, x_mode, y_mode, surface.get_width(), surface.get_height())
+        new_surface = SurfaceRect(x, y, surface.get_width(), surface.get_height())
         new_surface.blit(surface, (0, 0))
         return new_surface
 
     @staticmethod
-    def from_image(x, y, x_mode, y_mode, image_path):
+    def from_image(x, y, image_path):
         """Create SurfaceRect from existing image.
 
         :type x: float
         :type y: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :param image_path: path on OS to image
         :type image_path: str
         :rtype: SurfaceRect
         """
-        return SurfaceRect.from_surface(x, y, x_mode, y_mode, _image.load(image_path))
+        return SurfaceRect.from_surface(x, y, image.load(image_path))
 
 
-class FilledRect(_Rect):
+class FilledRect(Box):
     """A class to represent a rectangle with color in two-dimensional space."""
 
-    def __init__(self, x, y, width, height, x_mode, y_mode, color):
-        """Initiate Rect object, inheriting from Rect class.
+    def __init__(self, x, y, width, height, color):
+        """Initiate Box object, inheriting from Box class.
 
         :type x: float
         :type y: float
         :type width: float
         :type height: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :param color: RGB color
         :type color: _Color or (int, int, int)
         """
-        _Rect.__init__(self, x, y, width, height, x_mode, y_mode)
+        Box.__init__(self, x, y, width, height)
         self.color = color
 
     def draw(self, surface):
@@ -242,26 +225,22 @@ class FilledRect(_Rect):
 
         :type surface: _Surface
         """
-        _draw.rect(surface, self.color, ((self.x, self.y), (self.width, self.height)))
+        pygame.draw.rect(surface, self.color, ((self.x, self.y), (self.width, self.height)))
 
 
-class FilledLine(_Line):
-    def __init__(self, x, y, width, height, x_mode, y_mode, thickness, color):
-        """Initiate Line  object, inheriting from Rect class.
+class FilledLine(Line):
+    def __init__(self, x, y, width, height, thickness, color):
+        """Initiate Line  object, inheriting from Box class.
 
         :type x: float
         :type y: float
         :type width: float
         :type height: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :type thickness: int
         :param color: RGB color
         :type color: _Color or (int, int, int)
         """
-        _Line.__init__(self, x, y, width, height, x_mode, y_mode)
+        Line.__init__(self, x, y, width, height)
         self.thickness = thickness
         self.color = color
 
@@ -270,55 +249,47 @@ class FilledLine(_Line):
 
         :type surface: _Surface
         """
-        _draw.line(surface, self.color, (self.x, self.y), (self.x2, self.y2), self.thickness)
+        pygame.draw.line(surface, self.color, (self.x, self.y), (self.x2, self.y2), self.thickness)
 
     def __repr__(self):
         """Return repr(self)."""
         return represent("x y x2 y2 thickness", self.x, self.y, self.x2, self.y2, self.thickness)
 
     @staticmethod
-    def from_angle(x, y, length, angle, x_mode, y_mode, thickness, color):
+    def from_angle(x, y, length, angle, thickness, color):
         """Create Line from given length and angle.
 
         :type x: float
         :type y: float
         :type length: float
         :type angle: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :type thickness: int
         :param color: RGB color
         :type color: _Color or (int, int, int)
         :rtype: Line
         """
-        width, height = _Geometry.get_dimensions(angle, length)
-        return FilledLine(x, y, width, height, x_mode, y_mode, thickness, color)
+        width, height = geometry.get_dimensions(angle, length)
+        return FilledLine(x, y, width, height, thickness, color)
 
     @staticmethod
-    def from_points(x, y, x2, y2, x_mode, y_mode, thickness, color):
+    def from_points(x, y, x2, y2, thickness, color):
         """Create Line from given secondary point.
 
         :type x: float
         :type y: float
         :type x2: float
         :type y2: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :type thickness: int
         :param color: RGB color
         :type color: _Color or (int, int, int)
         :rtype: Line
         """
-        return FilledLine(x, y, x2 - x, y2 - y, x_mode, y_mode, thickness, color)
+        return FilledLine(x, y, x2 - x, y2 - y, thickness, color)
 
 
-class FilledCircle(_Circle):
-    def __init__(self, x, y, radius, x_mode, y_mode, color):
-        _Circle.__init__(self, x, y, radius, x_mode, y_mode)
+class FilledCircle(Circle):
+    def __init__(self, x, y, radius, color):
+        Circle.__init__(self, x, y, radius)
         self.color = color
 
     def draw(self, surface):
@@ -326,12 +297,12 @@ class FilledCircle(_Circle):
 
         :type surface: _Surface
         """
-        _draw.circle(surface, self.color, self.get_middle_pos(), int(self.radius))
+        pygame.draw.circle(surface, self.color, self.get_middle_pos(), int(self.radius))
 
 
-class FilledEllipse(_Ellipse):
-    def __init__(self, x, y, width, height, x_mode, y_mode, color):
-        _Ellipse.__init__(self, x, y, width, height, x_mode, y_mode)
+class FilledEllipse(Ellipse):
+    def __init__(self, x, y, width, height, color):
+        Ellipse.__init__(self, x, y, width, height)
         self.color = color
 
     def draw(self, surface):
@@ -339,26 +310,22 @@ class FilledEllipse(_Ellipse):
 
         :type surface: _Surface
         """
-        _draw.ellipse(surface, self.color, ((self.x, self.y), (self.width, self.height)))
+        pygame.draw.ellipse(surface, self.color, ((self.x, self.y), (self.width, self.height)))
 
 
-class FilledPolygon(_Polygon):
+class FilledPolygon(Polygon):
     """A class to represent a polygon with color in two-dimensional space."""
 
-    def __init__(self, x, y, points, x_mode, y_mode, color):
+    def __init__(self, x, y, points, color):
         """Initiate Polygon object, inheriting from PointsRect class.
 
         :type x: float
         :type y: float
         :type points: list of Point or tuple of Point or list of (float, float) or tuple of (float, float)
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :param color: RGB color
         :type color: _Color or (int, int, int)
         """
-        _Polygon.__init__(self, x, y, 0, 0, x_mode, y_mode, points)
+        Polygon.__init__(self, x, y, 0, 0, points)
         self.color = color
 
     def draw(self, surface):
@@ -367,28 +334,24 @@ class FilledPolygon(_Polygon):
         :type surface: _Surface
         """
         if len(self.points) > 0:
-            _draw.polygon(surface, self.color, self.points)
+            pygame.draw.polygon(surface, self.color, self.points)
 
 
 class LineRect(FilledRect):
     """A class to represent a lined rectangle with color and thickness in two-dimensional space."""
 
-    def __init__(self, x, y, width, height, x_mode, y_mode, color, thickness):
+    def __init__(self, x, y, width, height, color, thickness):
         """Initiate LineRect object, inheriting from Rectangle class.
 
         :type x: float
         :type y: float
         :type width: float
         :type height: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :param color: RGB color
         :type color: _Color or (int, int, int)
         :type thickness: int
         """
-        FilledRect.__init__(self, x, y, width, height, x_mode, y_mode, color)
+        FilledRect.__init__(self, x, y, width, height, color)
         self.thickness = thickness
 
     def draw(self, surface):
@@ -396,10 +359,10 @@ class LineRect(FilledRect):
 
         :type surface: _Surface
         """
-        _draw.rect(surface, self.color, ((self.x, self.y), (self.width, self.thickness)))
-        _draw.rect(surface, self.color, ((self.x, self.y2 - self.thickness), (self.width, self.thickness)))
-        _draw.rect(surface, self.color, ((self.x, self.y), (self.thickness, self.height)))
-        _draw.rect(surface, self.color, ((self.x2 - self.thickness, self.y), (self.thickness, self.height)))
+        pygame.draw.rect(surface, self.color, ((self.x, self.y), (self.width, self.thickness)))
+        pygame.draw.rect(surface, self.color, ((self.x, self.y2 - self.thickness), (self.width, self.thickness)))
+        pygame.draw.rect(surface, self.color, ((self.x, self.y), (self.thickness, self.height)))
+        pygame.draw.rect(surface, self.color, ((self.x2 - self.thickness, self.y), (self.thickness, self.height)))
 
     def __repr__(self):
         """Return repr(self)."""
@@ -409,21 +372,17 @@ class LineRect(FilledRect):
 class LineCircle(FilledCircle):
     """A class to represent a lined circle with color and thickness in two-dimensional space."""
 
-    def __init__(self, x, y, radius, x_mode, y_mode, color, thickness):
+    def __init__(self, x, y, radius, color, thickness):
         """Initiate LineCircle object, inheriting from Circle class.
 
         :type x: float
         :type y: float
         :type radius: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode:i int
         :param color: RGB color
         :type color: _Color or (int, int, int)
         :type thickness: int
         """
-        FilledCircle.__init__(self, x, y, radius, x_mode, y_mode, color)
+        FilledCircle.__init__(self, x, y, radius, color)
         self.thickness = thickness
 
     def draw(self, surface):
@@ -431,7 +390,7 @@ class LineCircle(FilledCircle):
 
         :type surface: _Surface
         """
-        _draw.circle(surface, self.color, (self.xm, self.ym), self.radius, self.thickness)
+        pygame.draw.circle(surface, self.color, (self.xm, self.ym), self.radius, self.thickness)
 
     def __repr__(self):
         """Return repr(self)."""
@@ -441,22 +400,18 @@ class LineCircle(FilledCircle):
 class LineEllipse(FilledEllipse):
     """A class to represent a lined ellipse with color and thickness in two-dimensional space."""
 
-    def __init__(self, x, y, width, height, x_mode, y_mode, color, thickness):
+    def __init__(self, x, y, width, height, color, thickness):
         """Initiate LineEllipse object, inheriting from Ellipse class.
 
         :type x: float
         :type y: float
         :type width: float
         :type height: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :param color: RGB color
         :type color: _Color or (int, int, int)
         :type thickness: int
         """
-        FilledEllipse.__init__(self, x, y, width, height, x_mode, y_mode, color)
+        FilledEllipse.__init__(self, x, y, width, height, color)
         self.thickness = thickness
 
     def draw(self, surface):
@@ -464,7 +419,7 @@ class LineEllipse(FilledEllipse):
 
         :type surface: _Surface
         """
-        _draw.ellipse(surface, self.color, ((self.x, self.y), (self.width, self.height)), self.thickness)
+        pygame.draw.ellipse(surface, self.color, ((self.x, self.y), (self.width, self.height)), self.thickness)
 
     def __repr__(self):
         """Return repr(self)."""
@@ -474,21 +429,17 @@ class LineEllipse(FilledEllipse):
 class LinePolygon(FilledPolygon):
     """A class to represent a lined polygon with color and thickness in two-dimensional space."""
 
-    def __init__(self, x, y, points, x_mode, y_mode, color, thickness):
+    def __init__(self, x, y, points, color, thickness):
         """Initiate LinePolygon object, inheriting from FilledPolygon class.
 
         :type x: float
         :type y: float
         :type points: list of Point or tuple of Point or list of (float, float) or tuple of (float, float)
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :param color: RGB color
         :type color: _Color or (int, int, int)
         :type thickness: int
         """
-        FilledPolygon.__init__(self, x, y, points, x_mode, y_mode, color)
+        FilledPolygon.__init__(self, x, y, points, color)
         self.thickness = thickness
 
     def draw(self, surface):
@@ -496,7 +447,7 @@ class LinePolygon(FilledPolygon):
 
         :type surface: _Surface
         """
-        _draw.polygon(surface, self.color, self.points, self.thickness)
+        pygame.draw.polygon(surface, self.color, self.points, self.thickness)
 
     def __repr__(self):
         """Return repr(self)."""
@@ -504,7 +455,7 @@ class LinePolygon(FilledPolygon):
                          self.thickness, len(self))
 
 
-class _TextObject(_Surface):
+class _TextObject(Surface):
     """A class to represent a text displaying surface with no coordinates."""
 
     def __init__(self, content, color, font_name, pt, bold=False, italic=False, underline=False):
@@ -527,8 +478,8 @@ class _TextObject(_Surface):
         self.font = load_font(self.font_name, self.pt, bold, italic, underline)
 
         surface = self.font.render(self.content, True, self.color)
-        _Surface.__init__(self, (surface.get_width(), surface.get_height()), _SRCALPHA)
-        _Surface.blit(self, surface, (0, 0))
+        Surface.__init__(self, (surface.get_width(), surface.get_height()), SRCALPHA)
+        Surface.blit(self, surface, (0, 0))
 
     def _update_font(self, bold, italic, underline):
         """Reload font object when any of its properties are changed.
@@ -542,7 +493,7 @@ class _TextObject(_Surface):
     def _update_content(self):
         """Reload own surface to process any updates in content, color, font or pt."""
         surface = self.font.render(self.content, True, self.color)
-        _Surface.__init__(self, (surface.get_width(), surface.get_height()), _SRCALPHA)
+        Surface.__init__(self, (surface.get_width(), surface.get_height()), SRCALPHA)
         self.blit(surface, (0, 0))
 
     def set_color(self, color):
@@ -625,22 +576,21 @@ class _TextObject(_Surface):
         :rtype: _TextObject
         """
         content = ""
-        color = _Default.text_color
-        bold = _Default.bold
-        italic = _Default.italic
-        underline = _Default.underline
+        color = Default.text_color
+        bold = Default.bold
+        italic = Default.italic
+        underline = Default.underline
 
         for attribute in attributes:
             if type(attribute) is str:
                 content = attribute
-            elif type(attribute) is _Color:
+            elif type(attribute) is Color:
                 color = attribute
-            elif attribute == _Format.bold:
-                bold = True
-            elif attribute == _Format.italic:
-                italic = True
-            elif attribute == _Format.underline:
-                underline = True
+            elif isinstance(attribute, TextStyle):
+                # A combined style such as TextStyle.BOLD | TextStyle.ITALIC sets several at once.
+                bold = bold or TextStyle.BOLD in attribute
+                italic = italic or TextStyle.ITALIC in attribute
+                underline = underline or TextStyle.UNDERLINE in attribute
 
         return _TextObject(content, color, font_name, pt, bold, italic, underline)
 
@@ -648,21 +598,17 @@ class _TextObject(_Surface):
 class Text(SurfaceRect):
     """A class to represent a text object displaying surface in two-dimensional space."""
 
-    def __init__(self, x, y, x_mode, y_mode, pt, font_name, text_list):
+    def __init__(self, x, y, pt, font_name, text_list):
         """Initiate Text object, inheriting from SurfaceRect class.
 
         :type x: float
         :type y: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: _LayoutDefault or int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: _LayoutDefault or int
         :type font_name: str
         :type pt: int
         :param text_list: list of lists attributes containing content and any properties deviating from default values
         :type text_list: list or set or tuple
         """
-        SurfaceRect.__init__(self, x, y, x_mode, y_mode, 0, 0)
+        SurfaceRect.__init__(self, x, y, 0, 0)
         self.text_objects = list()
         self.pt = pt
         self.font_name = font_name
@@ -678,11 +624,11 @@ class Text(SurfaceRect):
         height = self.font.get_height()
 
         if width != self.width or height != self.height:
-            _Rect.set_width(self, width)
-            _Rect.set_height(self, height)
+            Box.set_width(self, width)
+            Box.set_height(self, height)
             self._update_surface_type()
 
-        SurfaceRect.fill(self, _Color(0, 0, 0, 0))
+        SurfaceRect.fill(self, Color(0, 0, 0, 0))
         x = 0
         for text in self.text_objects:
             SurfaceRect.blit(self, text, (x, 0))

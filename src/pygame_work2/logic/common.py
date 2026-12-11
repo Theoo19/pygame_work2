@@ -1,6 +1,7 @@
-from .loaders import Fonts as _Fonts
-from pygame import font as _font, error as _error, Surface as _Surface, SRCALPHA as _SRCALPHA
-from pygame.image import load as _load
+from .loaders import Fonts
+import pygame
+from pygame import error, Surface, SRCALPHA
+from pygame.image import load
 
 __all__ = ["clamp", "represent", "load_font", "frames_from_image"]
 
@@ -39,20 +40,19 @@ def load_font(name, pt, bold=False, italic=False, underline=False):
     :return: pygame font object
     :rtype: _font.Font
     """
-    if not _font.get_init():
-        _font.init()
+    if not pygame.font.get_init(): pygame.font.init()
 
-    if name.lower() in _font.get_fonts():
+    if name.lower() in pygame.font.get_fonts():
         try:
-            font = _font.SysFont(name, pt)
-        except _error:
-            font = _font.SysFont(name, pt)
+            font = pygame.font.SysFont(name, pt)
+        except error:
+            font = pygame.font.SysFont(name, pt) # TODO what does this line do different compared to the line in try?
     else:
         try:
-            font = _font.Font(_Fonts[name], pt)
+            font = pygame.font.Font(Fonts[name], pt)
         except KeyError:
             print("Error: font: {} couldn't be loaded".format(name))
-            font = _font.SysFont("", pt)
+            font = pygame.font.SysFont("", pt)
     font.set_bold(bold)
     font.set_italic(italic)
     font.set_underline(underline)
@@ -73,7 +73,7 @@ def frames_from_image(filename, width, height, frame_count):
     :return: frame list
     :rtype: list of _Surface
     """
-    image = _load(filename).convert_alpha()
+    image = load(filename).convert_alpha()
     frames = list()
     img_width = image.get_width()
     img_height = image.get_height()
@@ -81,19 +81,19 @@ def frames_from_image(filename, width, height, frame_count):
     if img_width == width:
         frame_count = min(frame_count, int(img_height / height))
         for y in range(frame_count):
-            frame = _Surface((width, height), _SRCALPHA)
+            frame = Surface((width, height), SRCALPHA)
             frame.blit(image, (0, -y * height))
             frames.append(frame)
     elif img_height == height:
         frame_count = min(frame_count, int(img_width / width))
         for x in range(frame_count):
-            frame = _Surface((width, height), _SRCALPHA)
+            frame = Surface((width, height), SRCALPHA)
             frame.blit(image, (-x * width, 0))
             frames.append(frame)
     else:
         for y in range(0, img_height, height):
             for x in range(0, img_width, width):
-                frame = _Surface((width, height), _SRCALPHA)
+                frame = Surface((width, height), SRCALPHA)
                 frame.blit(image, (-x, -y))
                 frames.append(frame)
                 if len(frames) == frame_count:

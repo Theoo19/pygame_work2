@@ -1,15 +1,15 @@
-from pygame import image as _image
-from pygame.mixer import Sound as _Sound
-from typing import Sequence as _Sequence
+from pygame import image
+from pygame.mixer import Sound
+from typing import Sequence
 
 __all__ = ["FunctionLoader", "Variables", "Fonts", "Images", "Sounds"]
 
 
-class _File:
+class File:
     """A class to represent a file with a path and its loaded content."""
 
     def __init__(self, path, content):
-        """Initiate _File object.
+        """Initiate File object.
 
         :param path: path to file
         :type path: str
@@ -20,11 +20,11 @@ class _File:
         self.content = content
 
 
-class _VariableLoader:
+class VariableLoader:
     """A class to represent a dictionary to store variables in."""
 
     def __init__(self):
-        """Initiate _VariableLoader object."""
+        """Initiate VariableLoader object."""
         self._loaded = dict()
 
     def load(self, name, value):
@@ -70,7 +70,7 @@ class _VariableLoader:
         return self.get(item)
 
 
-class _FileLoader(_VariableLoader):
+class FileLoader(VariableLoader):
     """A class to represent a dictionary to store files in."""
 
     def load(self, name, path):
@@ -81,7 +81,7 @@ class _FileLoader(_VariableLoader):
         :param path: path to file to open
         :type path: str
         """
-        self._loaded[name] = _File(path, open(path, 'rb'))
+        self._loaded[name] = File(path, open(path, 'rb'))
 
     def get(self, name):
         """Get file.
@@ -94,7 +94,7 @@ class _FileLoader(_VariableLoader):
         return self._loaded[name].content
 
 
-class _ImageLoader(_FileLoader):
+class ImageLoader(FileLoader):
     """A class to represent a dictionary to store images in."""
 
     def load(self, name, path):
@@ -105,10 +105,10 @@ class _ImageLoader(_FileLoader):
         :param path: path to image to open
         :type path: str
         """
-        self._loaded[name] = _File(path, _image.load(path).convert_alpha())
+        self._loaded[name] = File(path, image.load(path).convert_alpha())
 
 
-class _SoundLoader(_FileLoader):
+class SoundLoader(FileLoader):
     """A class to represent a dictionary to store sounds in."""
 
     def load(self, name, path):
@@ -119,7 +119,7 @@ class _SoundLoader(_FileLoader):
         :param path: path to sound to open
         :type path: str
         """
-        self._loaded[name] = _File(path, _Sound(path))
+        self._loaded[name] = File(path, Sound(path))
 
 
 class FunctionLoader:
@@ -161,7 +161,7 @@ class FunctionLoader:
         """
         if type(obj) is FunctionLoader:
             return obj
-        if isinstance(obj, _Sequence) and not isinstance(obj, (str, bytes, bytearray)):
+        if isinstance(obj, Sequence) and not isinstance(obj, (str, bytes, bytearray)):
             return FunctionLoader(*obj)
         if callable(obj):
             return FunctionLoader(obj)
@@ -171,7 +171,8 @@ class FunctionLoader:
         return FunctionLoader()
 
 
-Variables = _VariableLoader()
-Fonts = _VariableLoader()
-Images = _ImageLoader()
-Sounds = _SoundLoader()
+# TODO maybe declare these somewhere else, like in the Application.init
+Variables = VariableLoader()
+Fonts = VariableLoader()
+Images = ImageLoader()
+Sounds = SoundLoader()

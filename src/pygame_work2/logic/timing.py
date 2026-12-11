@@ -1,8 +1,7 @@
-from .constants import Default as _Default
-from .loaders import FunctionLoader as _FunctionLoader
-from copy import deepcopy as _deepcopy
-from math import inf as _inf
-from collections.abc import Sequence as _Sequence
+from .constants import Default
+from .loaders import FunctionLoader
+from copy import deepcopy
+from math import inf
 
 __all__ = ["Time", "Timer", "CountDown", "CountUp", "ResetTimer"]
 
@@ -112,67 +111,67 @@ class Time:
 
     def __add__(self, other):
         """Return self + other"""
-        timer = _deepcopy(self)
+        timer = deepcopy(self)
         timer._counter += other.get_counter() * timer._factor
         return timer
 
     def __sub__(self, other):
         """Return self - other."""
-        timer = _deepcopy(self)
+        timer = deepcopy(self)
         timer._counter -= other.get_counter() * timer._factor
         return timer
 
     def __mul__(self, other):
         """Return self * other."""
-        timer = _deepcopy(self)
+        timer = deepcopy(self)
         timer._counter *= other
         return timer
 
     def __truediv__(self, other):
         """Return self / other."""
-        timer = _deepcopy(self)
+        timer = deepcopy(self)
         timer._counter /= other
         return timer
 
     def __floordiv__(self, other):
         """Return self // other."""
-        timer = _deepcopy(self)
+        timer = deepcopy(self)
         timer._counter //= other
         return timer
 
     def __mod__(self, other):
         """Return self % other."""
-        timer = _deepcopy(self)
+        timer = deepcopy(self)
         timer._counter %= other
         return timer
 
     def __and__(self, other):
         """Return self & other."""
-        timer = _deepcopy(self)
+        timer = deepcopy(self)
         timer._counter &= other
         return timer
 
     def __xor__(self, other):
         """Return self ^ other."""
-        timer = _deepcopy(self)
+        timer = deepcopy(self)
         timer._counter ^= other
         return timer
 
     def __invert__(self):
         """Return ~self."""
-        timer = _deepcopy(self)
+        timer = deepcopy(self)
         timer._counter = ~self._counter
         return timer
 
     def __or__(self, other):
         """Return self | other."""
-        timer = _deepcopy(self)
+        timer = deepcopy(self)
         timer._counter |= other
         return timer
 
     def __pow__(self, power):
         """Return self**power."""
-        timer = _deepcopy(self)
+        timer = deepcopy(self)
         timer._counter = pow(timer._counter, power)
         return timer
 
@@ -347,7 +346,7 @@ class Time:
         :return:
         :rtype: Time
         """
-        factor = _Default.ticks
+        factor = Default.ticks
         return Time.in_seconds(seconds, factor)
 
 
@@ -429,7 +428,7 @@ class Timer(Time):
         :return:
         :rtype: Timer
         """
-        factor = _Default.ticks
+        factor = Default.ticks
         return Timer.in_seconds(seconds, factor)
 
 
@@ -448,7 +447,7 @@ class CountDown(Timer):
         """
         Timer.__init__(self, counter, factor)
         self._base = counter
-        self._function = _FunctionLoader.from_variable(func)
+        self._function = FunctionLoader.from_variable(func)
 
     def set_function(self, func):
         """Set function to a certain value.
@@ -522,7 +521,7 @@ class CountDown(Timer):
         :return:
         :rtype: CountDown
         """
-        factor = _Default.ticks
+        factor = Default.ticks
         return CountDown.in_seconds(seconds, factor, func)
 
 
@@ -590,12 +589,12 @@ class CountUp(CountDown):
         :return:
         :rtype: CountUp
         """
-        factor = _Default.ticks
+        factor = Default.ticks
         return CountUp.in_seconds(seconds, factor, func)
 
 
 class ResetTimer(CountUp):
-    def __init__(self, maximum, factor=1, func=None, max_iter=_inf):
+    def __init__(self, maximum, factor=1, func=None, max_iter=inf):
         """Initiate ResetTimer object, inheriting from CountUp class.
 
         :param maximum: the amount of time to count up to
@@ -631,7 +630,7 @@ class ResetTimer(CountUp):
         self._max_iter = self._max_iter_base
 
     @staticmethod
-    def in_seconds(seconds, factor, func=None, max_iter=_inf):
+    def in_seconds(seconds, factor, func=None, max_iter=inf):
         """Create ResetTimer object from seconds instead of counter.
 
         :param seconds: the amount of seconds for the timer
@@ -648,7 +647,7 @@ class ResetTimer(CountUp):
         return ResetTimer(int(seconds * factor), factor, func, max_iter)
 
     @staticmethod
-    def in_app_seconds(seconds, func=None, max_iter=_inf):
+    def in_app_seconds(seconds, func=None, max_iter=inf):
         """Create ResetTimer object from seconds instead of counter, with factor from Default.ticks.
 
         :param seconds: the amount of seconds for the timer
@@ -660,5 +659,5 @@ class ResetTimer(CountUp):
         :return:
         :rtype: CountUp
         """
-        factor = _Default.ticks
+        factor = Default.ticks
         return ResetTimer.in_seconds(seconds, factor, func, max_iter)

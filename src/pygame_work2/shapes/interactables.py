@@ -1,14 +1,15 @@
-from .basic import FilledRect as _FilledRect, Text as _Text, LineRect as _LineRect, FilledLine as _FilledLine
-from .collection import SurfaceGroup as _Group
-from .button import AbstractButton as _AbstractButton, CircleButton as _CircleButton, RectButton as _RectButton
-from ..logic.constants import Format as _Format, KeyType as _KeyType, CharacterType as _CharacterType
-from ..logic.common import clamp as _clamp
-from ..logic.loaders import FunctionLoader as _FunctionLoader
-from ..pc_input.mouse import Mouse as _Mouse
-from ..pc_input.keyboard import Keyboard as _Keyboard
-from ..pc_output.pages import Application as _Application
-from pygame import Color as _Color
-from math import inf as _inf
+from .basic import FilledRect, Text, LineRect, FilledLine
+from .collection import SurfaceGroup
+from .button import AbstractButton, CircleButton, RectButton
+from ..logic.constants import CharacterType
+# from ..logic.layout import LayoutMiddleX
+from ..logic.common import clamp
+from ..logic.loaders import FunctionLoader
+from ..pc_input.mouse import Mouse
+from ..pc_input.keyboard import Keyboard
+from ..pc_output.pages import Application
+from pygame import Color, K_BACKSPACE
+from math import inf
 
 __all__ = [
     "AbstractSlider",
@@ -20,7 +21,7 @@ __all__ = [
 ]
 
 
-class AbstractSlider(_AbstractButton):
+class AbstractSlider(AbstractButton):
     """A class to contain the abstract functionality of a slider without a visual implementation."""
 
     def __init__(self, val_range, default_value, rounding, value_change_function):
@@ -35,14 +36,14 @@ class AbstractSlider(_AbstractButton):
         :param value_change_function: object to store function and needed parameters, called when value is changed
         :type value_change_function: _FunctionLoader
         """
-        _AbstractButton.__init__(self, None, None, None, None)
+        AbstractButton.__init__(self, None, None, None, None)
         self.min_value = val_range[0]
         self.max_value = val_range[1]
         self.default_value = default_value
         self.rounding = rounding
         self.value = default_value
         self.value_change = True
-        self.value_change_function = _FunctionLoader.from_variable(value_change_function)
+        self.value_change_function = FunctionLoader.from_variable(value_change_function)
 
     def set_value(self, value):
         """Set sliver-value to a given value.
@@ -54,7 +55,7 @@ class AbstractSlider(_AbstractButton):
         :type value: float
         """
         if value != self.value:
-            value = _clamp(value, self.min_value, self.max_value)
+            value = clamp(value, self.min_value, self.max_value)
 
             if self.rounding > 0:
                 self.value = round(value, self.rounding)
@@ -68,10 +69,10 @@ class AbstractSlider(_AbstractButton):
         self.set_value(self.default_value)
 
 
-class Slider(_Group, AbstractSlider):
+class Slider(SurfaceGroup, AbstractSlider):
     """A class to represent a slider with defined visual representation in two-dimensional space."""
 
-    def __init__(self, x, y, x_mode, y_mode, total_width, total_height, slider_width, slider_height,
+    def __init__(self, x, y, total_width, total_height, slider_width, slider_height,
                  header_color, header_font, header_pt, header_text, slider_color, slider_button_color,
                  slider_line_color, value_color, value_font, value_pt, value_text, val_range, default_value, rounding,
                  value_change_function):
@@ -81,10 +82,6 @@ class Slider(_Group, AbstractSlider):
         :type x: float
         :param y: y-coordinate
         :type y: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: int
         :param total_width: total length along x-axis
         :type total_width: float
         :param total_height: total length along y-axis
@@ -128,22 +125,24 @@ class Slider(_Group, AbstractSlider):
         v_width = total_width - slider_width
         line_y = h_height + slider_height / 2
 
-        self.header = _FilledRect(0, 0, total_width, h_height, 0, 0, header_color)
-        self.slider = _FilledRect(0, h_height, slider_width, slider_height, 0, 0, slider_color)
-        self.value_rect = _FilledRect(slider_width, h_height, v_width, slider_height, 0, 0, value_color)
-        self.header_text = _Text(10, 0, 0, _Format.middle, header_pt, header_font, header_text)
-        self.value_text = _Text(0, 0, _Format.middle, _Format.middle, value_pt, value_font, value_text)
-        self.line = _FilledLine(0.1 * slider_width, line_y, 0.8 * slider_width, 0, 0, 0, 5, slider_line_color)
-        self.circle = _CircleButton(0, line_y - 10, 10, 0, 0, slider_button_color, None, None, None, None)
+        self.header = FilledRect(0, 0, total_width, h_height, header_color)
+        self.slider = FilledRect(0, h_height, slider_width, slider_height, slider_color)
+        self.value_rect = FilledRect(slider_width, h_height, v_width, slider_height, value_color)
+        self.header_text = Text(10, 0, header_pt, header_font, header_text)
+        self.value_text = Text(0, 0, value_pt, value_font, value_text)
+        self._value_text_x = None # LayoutMiddleX(self.value_text)
+        self._value_text_y = None # LayoutMiddleX(self.value_text)
+        self.line = FilledLine(0.1 * slider_width, line_y, 0.8 * slider_width, 0, 5, slider_line_color)
+        self.circle = CircleButton(0, line_y - 10, 10, slider_button_color, None, None, None, None)
 
         AbstractSlider.__init__(self, val_range, default_value, rounding, value_change_function)
-        _Group.__init__(self, x, y, x_mode, y_mode, [self.header, self.slider, self.value_rect, self.line, self.circle,
+        SurfaceGroup.__init__(self, x, y, [self.header, self.slider, self.value_rect, self.line, self.circle,
                         self.value_text, self.header_text], 0, 0)
 
         self.set_value(self.default_value / 1)
         self.update_slider()
         self._update_display_number()
-        self.header_text.update_alignment_in_rect(self.header)
+        # LayoutMiddleX(self.header_text).align_from_rect_y(self.header)
 
     def _update_state(self):
         """Update the visual representation of the button state using the state_change attribute."""
@@ -154,26 +153,23 @@ class Slider(_Group, AbstractSlider):
         elif self.state_change == 2:
             self.circle.color = self.circle.click_color
 
-    def _update_shape_alignment(self):
-        """Ignore shape alignment because that is already done."""
-        pass
-
     def _update_display_number(self):
         """Update visual representation of slider-value and redraw surface."""
         self.value_text.set_content(str(self.value), 0)
-        self.value_text.update_alignment_in_rect(self.value_rect)
+        self._value_text_x.align_from_rect_x(self.value_rect)
+        self._value_text_y.align_from_rect_y(self.value_rect)
         self._update_draw()
 
     def move_slider(self):
         """Depending on the position of the mouse, set value to min-value, max-value or anywhere in between."""
-        if _Mouse.x < self.line.x:
+        if Mouse.x < self.line.x:
             self.circle.set_x(self.line.x - self.circle.radius)
             self.set_value(self.min_value)
-        elif _Mouse.x > self.line.x2:
+        elif Mouse.x > self.line.x2:
             self.circle.set_x(self.line.x2 - self.circle.radius)
             self.set_value(self.max_value)
         else:
-            self.circle.set_x(_Mouse.x - self.circle.radius)
+            self.circle.set_x(Mouse.x - self.circle.radius)
             self.update_value()
 
     def set_value(self, value):
@@ -209,7 +205,7 @@ class Slider(_Group, AbstractSlider):
         return update
 
     @staticmethod
-    def preset(x, y, x_mode, y_mode, total_width, total_height, average_color, header_str, pt, font,
+    def preset(x, y, total_width, total_height, average_color, header_str, pt, font,
                text_color, val_range, default_value, rounding, value_change_function=None):
         """Create Slider object with preset values.
 
@@ -217,10 +213,6 @@ class Slider(_Group, AbstractSlider):
         :type x: float
         :param y: y-coordinate
         :type y: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: int
         :param total_width: total length along x-axis
         :type total_width: float
         :param total_height: total length along y-axis
@@ -248,14 +240,14 @@ class Slider(_Group, AbstractSlider):
         """
         slider_width = total_width * 0.8
         slider_height = total_height * 0.5
-        header_color = average_color + _Color(20, 20, 20, 0)
-        slider_color = average_color - _Color(20, 20, 20, 0)
-        value_color = average_color - _Color(50, 50, 50, 0)
+        header_color = average_color + Color(20, 20, 20, 0)
+        slider_color = average_color - Color(20, 20, 20, 0)
+        value_color = average_color - Color(50, 50, 50, 0)
 
-        slider_button_color = _Color(150, 150, 150)
-        slider_line_color = _Color(10, 10, 10)
+        slider_button_color = Color(150, 150, 150)
+        slider_line_color = Color(10, 10, 10)
 
-        return Slider(x, y, x_mode, y_mode, total_width, total_height, slider_width, slider_height, header_color,
+        return Slider(x, y, total_width, total_height, slider_width, slider_height, header_color,
                       font, pt, [(header_str, text_color)], slider_color, slider_button_color, slider_line_color,
                       value_color, font, pt, [("", text_color)], val_range, default_value, rounding,
                       value_change_function)
@@ -278,7 +270,7 @@ class AbstractCheckBox:
         self.value2 = value2
         self.value = value1
         self.value_change = True
-        self.value_change_function = _FunctionLoader.from_variable(value_change_function)
+        self.value_change_function = FunctionLoader.from_variable(value_change_function)
 
     def toggle_value(self):
         """Toggle value between primary and secondary value."""
@@ -290,10 +282,10 @@ class AbstractCheckBox:
         self.value_change_function.execute()
 
 
-class CheckBox(_Group, AbstractCheckBox):
+class CheckBox(SurfaceGroup, AbstractCheckBox):
     """A class to represent a checkbox with defined visual representation in two-dimensional space."""
 
-    def __init__(self, x, y, x_mode, y_mode, width, height, val1_color, val2_color, line_color,
+    def __init__(self, x, y, width, height, val1_color, val2_color, line_color,
                  line_width, font, pt, box_text, value1, value2, value_change_function):
         """Initiate CheckBox object, inheriting from Group and AbstractCheckBox class.
 
@@ -301,10 +293,6 @@ class CheckBox(_Group, AbstractCheckBox):
         :type x: float
         :param y: y-coordinate
         :type y: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: int
         :param width: length along x-axis
         :type width: float
         :param height: length along y-axis
@@ -333,23 +321,20 @@ class CheckBox(_Group, AbstractCheckBox):
         self.val1_color = val1_color
         self.val2_color = val2_color
 
-        self.check_button = _RectButton(0, 0, width, height, 0, 0, val1_color, self.toggle_value, None, None, None)
-        self.line_box = _LineRect(0, 0, width, height, 0, 0, line_color, line_width)
-        self.text = _Text(width + 10, 0, 0, _Format.middle, pt, font, [box_text, str(value1)])
+        self.check_button = RectButton(0, 0, width, height, val1_color, self.toggle_value, None, None, None)
+        self.line_box = LineRect(0, 0, width, height, line_color, line_width)
+        self.text = Text(width + 10, 0, pt, font, [box_text, str(value1)])
+        self._text_y = None # LayoutMiddleX(self.text)
 
         AbstractCheckBox.__init__(self, value1, value2, value_change_function)
-        _Group.__init__(self, x, y, x_mode, y_mode, [self.check_button, self.line_box, self.text], 0, 0)
+        SurfaceGroup.__init__(self, x, y, [self.check_button, self.line_box, self.text], 0, 0)
         self._update_text_box()
         self._update_draw()
-
-    def _update_shape_alignment(self):
-        """Ignore shape alignment because that is already done."""
-        pass
 
     def _update_text_box(self):
         """Update content text and alignment of text in rect, update size of self."""
         self.text.set_content(str(self.value), 1)
-        self.text.update_alignment_in_rect(self)
+        self._text_y.align_from_rect_y(self)
         self._update_size()
 
     def toggle_value(self):
@@ -375,7 +360,7 @@ class AbstractWritingBox:
         :type min_length: int
         :param max_length: max length of content
         :type max_length: int
-        :param allowed_chars: characters allowed in content (letters / numbers), default should be "CharacterType.all"
+        :param allowed_chars: characters allowed in content (letters / numbers), default should be "CharacterType.ALL"
         :type allowed_chars: int
         """
         self.content = content
@@ -414,37 +399,33 @@ class AbstractWritingBox:
 
     def update_content(self):
         """Update content of writing-box if a key is pressed and key-type and min- and max-length allow it."""
-        key = _Keyboard.last_key
-        if key.get_press_down() or key.get_timed_pressed_interval(_Application.ticks):
-            key = _Keyboard.last_key
+        key = Keyboard.last_key
+        if key.get_press_down() or key.get_timed_pressed_interval(Application.ticks):
+            key = Keyboard.last_key
             if key.check_character_type_validity(self.allowed_chars) and len(self.content) < self.max_length:
                 self.content += key.get_char()
-            elif key.get_type() == _KeyType.backspace and len(self.content) > self.min_length:
+            elif key.get_type() == K_BACKSPACE and len(self.content) > self.min_length:
                 self.content = self.content[:-1]
         self.set_content(self.content)
 
     def loop_behavior(self):
         """Code behavior of the writing-box during the loop of the application."""
-        if _Keyboard.last_key is not None and self.enabled:
+        if Keyboard.last_key is not None and self.enabled:
             self.update_content()
             return True
 
 
-class WritingBox(_Group, AbstractWritingBox):
+class WritingBox(SurfaceGroup, AbstractWritingBox):
     """A class to represent a writing box with defined visual representation in two-dimensional space."""
 
-    def __init__(self, x, y, x_mode, y_mode, text_list, pt, font, color, width, height, content="",
-                 min_length=0, max_length=_inf, allowed_chars=_CharacterType.all):
+    def __init__(self, x, y, text_list, pt, font, color, width, height, content="",
+                 min_length=0, max_length=inf, allowed_chars=CharacterType.ALL):
         """Initiate WritingBox object, inheriting from Group and AbstractWritingBox class.
 
         :param x: x-coordinate
         :type x: float
         :param y: y-coordinate
         :type y: float
-        :param x_mode: alignment type along x-axis within given rect
-        :type x_mode: int
-        :param y_mode: alignment type along y-axis within given rect
-        :type y_mode: int
         :param text_list:
         :type text_list:
         :param pt: font size
@@ -463,13 +444,20 @@ class WritingBox(_Group, AbstractWritingBox):
         :type min_length: int
         :param max_length: max length of content
         :type max_length: int
-        :param allowed_chars: characters allowed in content (letters / numbers), default should be "CharacterType.all"
+        :param allowed_chars: characters allowed in content (letters / numbers), default should be "CharacterType.ALL"
         :type allowed_chars: int
         """
-        self.box = _FilledRect(0, 0, width, height, 0, 0, color)
-        self.text = _Text(0, 0, _Format.middle, _Format.middle, pt, font, text_list)
+        self.box = FilledRect(0, 0, width, height, color)
+        self.text = Text(0, 0, pt, font, text_list)
+        self._text_x = None # LayoutMiddleX(self.text)
+        self._text_y = None # LayoutMiddleX(self.text)
         AbstractWritingBox.__init__(self, content, min_length, max_length, allowed_chars)
-        _Group.__init__(self, x, y, x_mode, y_mode, [self.box, self.text], width, height)
+        SurfaceGroup.__init__(self, x, y, [self.box, self.text], width, height)
+
+    def _update_shape_alignment(self):
+        """Centre the text in the box."""
+        self._text_x.align_from_rect_x(self.box)
+        self._text_y.align_from_rect_y(self.box)
 
     def set_content(self, content):
         """Set content of writing-box to a certain value.
@@ -479,6 +467,7 @@ class WritingBox(_Group, AbstractWritingBox):
         """
         self.content = content
         self.text.set_content(content)
+        self._update_shape_alignment()
         self._update_draw()
 
     def loop_behavior(self):

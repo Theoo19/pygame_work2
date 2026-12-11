@@ -1,17 +1,18 @@
-from pygame import mouse as _mouse
-from ..mathematics.geometry import Point as _Point, Collision as _Collision
-from ..logic.constants import MouseButtonType as _MouseButtonType
-from .key import Button as _Button
+from pygame import mouse
+from ..mathematics import collision
+from ..mathematics.shapes import Point
+from ..logic.constants import MouseButton
+from .key import Button
 
 __all__ = ["MouseObject", "Mouse"]
 
 
-class MouseObject(_Point):
+class MouseObject(Point):
     def __init__(self, x, y):
-        _Point.__init__(self, x, y)
-        self.left = _Button(_MouseButtonType.left)
-        self.middle = _Button(_MouseButtonType.middle)
-        self.right = _Button(_MouseButtonType.right)
+        Point.__init__(self, x, y)
+        self.left = Button(MouseButton.LEFT)
+        self.middle = Button(MouseButton.MIDDLE)
+        self.right = Button(MouseButton.RIGHT)
         self.moving = True
         self.visible = True
         self.scroll = 0
@@ -24,31 +25,31 @@ class MouseObject(_Point):
         self.__key_binds_pressed = dict()
 
     def get_button(self, index):
-        if index == _MouseButtonType.left:
+        if index == MouseButton.LEFT:
             return self.left
-        if index == _MouseButtonType.middle:
+        if index == MouseButton.MIDDLE:
             return self.middle
-        if index == _MouseButtonType.right:
+        if index == MouseButton.RIGHT:
             return self.middle
 
     def set_x(self, x):
-        _Point.set_x(self, x)
-        _mouse.set_pos(self.x, self.y)
+        Point.set_x(self, x)
+        mouse.set_pos(self.x, self.y)
 
     def set_y(self, y):
-        _Point.set_y(self, y)
-        _mouse.set_pos(self.x, self.y)
+        Point.set_y(self, y)
+        mouse.set_pos(self.x, self.y)
 
     def set_pos(self, x, y):
-        _Point.set_pos(self, x, y)
-        _mouse.set_pos(self.x, self.y)
+        Point.set_pos(self, x, y)
+        mouse.set_pos(self.x, self.y)
 
     def set_visible(self, visible):
         self.visible = visible
-        _mouse.set_visible(visible)
+        mouse.set_visible(visible)
 
     def update_pos(self):
-        mouse_x, mouse_y = _mouse.get_pos()
+        mouse_x, mouse_y = mouse.get_pos()
         if mouse_x != self.x or mouse_y != self.y:
             self.moving = True
             self.dx = mouse_x - self.x
@@ -61,13 +62,13 @@ class MouseObject(_Point):
             self.dy = 0
 
     def in_rect(self, rect):
-        return _Collision.rect_point(rect, self)
+        return collision.rect_point(rect, self)
 
     def in_circle(self, circle):
-        return _Collision.circle_point(circle, self)
+        return collision.circle_point(circle, self)
 
     def in_polygon(self, polygon):
-        return _Collision.polygon_point(polygon, self)
+        return collision.polygon_point(polygon, self)
 
     def update_buttons(self):
         self.left.update()
@@ -88,26 +89,26 @@ class MouseObject(_Point):
         self.middle.reset()
 
     def update_button_up(self, index=1):
-        if index == _MouseButtonType.left:
+        if index == MouseButton.LEFT:
             self.left.set_press_up()
-        elif index == _MouseButtonType.middle:
+        elif index == MouseButton.MIDDLE:
             self.middle.set_press_up()
-        elif index == _MouseButtonType.right:
+        elif index == MouseButton.RIGHT:
             self.right.set_press_up()
 
         if index in self.__key_binds_up:
             self.__key_binds_up[index]()
 
     def update_button_down(self, index=1):
-        if index == _MouseButtonType.left:
+        if index == MouseButton.LEFT:
             self.left.set_press_down()
-        elif index == _MouseButtonType.middle:
+        elif index == MouseButton.MIDDLE:
             self.middle.set_press_down()
-        elif index == _MouseButtonType.right:
+        elif index == MouseButton.RIGHT:
             self.right.set_press_down()
-        elif index == _MouseButtonType.scroll_down:
+        elif index == MouseButton.SCROLL_DOWN:
             self.scroll = -1
-        elif index == _MouseButtonType.scroll_up:
+        elif index == MouseButton.SCROLL_UP:
             self.scroll = 1
 
         if index in self.__key_binds_down:
@@ -130,8 +131,8 @@ class MouseObject(_Point):
         self.__key_binds_pressed[index] = func
 
     def set_key_bind_scroll(self, func):
-        self.set_key_bind_down(func, _MouseButtonType.scroll_down)
-        self.set_key_bind_down(func, _MouseButtonType.scroll_up)
+        self.set_key_bind_down(func, MouseButton.SCROLL_DOWN)
+        self.set_key_bind_down(func, MouseButton.SCROLL_UP)
 
     def key_bind_down(self, index):
         def wrapper(func):

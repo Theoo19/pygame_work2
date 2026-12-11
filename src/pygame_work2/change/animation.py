@@ -1,17 +1,17 @@
-from ..mathematics.geometry import Rect as _Rect
-from ..logic.timing import ResetTimer as _ResetTimer
-from pygame.image import load as _load
-from math import inf as _inf
-from ..logic.common import frames_from_image as _frames_from_image
+from ..mathematics.shapes import Box
+from ..logic.timing import ResetTimer
+from pygame.image import load
+from math import inf
+from ..logic.common import frames_from_image
 
 __all__ = ["LoopRect"]
 
 
-class LoopRect(_Rect, _ResetTimer):
-    def __init__(self, x, y, width, height, x_mode, y_mode, frames, factor=1, max_iter=_inf):
+class LoopRect(Box, ResetTimer):
+    def __init__(self, x, y, width, height, frames, factor=1, max_iter=inf):
         self._frames = frames
-        _Rect.__init__(self, x, y, width, height, x_mode, y_mode)
-        _ResetTimer.__init__(self, 1, factor, max_iter=_inf)
+        Box.__init__(self, x, y, width, height)
+        ResetTimer.__init__(self, 1, factor, max_iter=inf)
         self._update_frames()
 
     def _update_frames(self):
@@ -31,18 +31,18 @@ class LoopRect(_Rect, _ResetTimer):
             surface.blit(self._frames[self.seconds()], (self.x, self.y))
 
     @staticmethod
-    def from_image(x, y, width, height, x_mode, y_mode, x_offset, y_offset, filename, max_images, factor=1,
-                   max_iter=_inf):
-        frames = _frames_from_image(filename, width, height, max_images)
-        return LoopRect(x, y, width, height, x_mode, y_mode, x_offset, y_offset, frames, factor, max_iter)
+    def from_image(x, y, width, height, x_offset, y_offset, filename, max_images, factor=1,
+                   max_iter=inf):
+        frames = frames_from_image(filename, width, height, max_images)
+        return LoopRect(x, y, width, height, x_offset, y_offset, frames, factor, max_iter)
 
     @staticmethod
-    def from_image_set(x, y, width, height, x_mode, y_mode, x_offset, y_offset, filename, max_images, factor=1,
-                       max_iter=_inf):
+    def from_image_set(x, y, width, height, x_offset, y_offset, filename, max_images, factor=1,
+                       max_iter=inf):
         # Filename should be of a format such as "name_{}.png"
         # Filename numbers should start at 0.
         frames = list()
         for i in range(max_images):
-            frame = _load(filename.format(i)).convert_alpha()
+            frame = load(filename.format(i)).convert_alpha()
             frames.append(frame)
-        return LoopRect(x, y, width, height, x_mode, y_mode, x_offset, y_offset, frames, factor, max_iter)
+        return LoopRect(x, y, width, height, x_offset, y_offset, frames, factor, max_iter)

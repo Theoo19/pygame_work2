@@ -19,8 +19,8 @@ def main():
     Images["state_1"] = "images/state_1.png"
     Images["state_2"] = "images/state_2.png"
     Images["state_3"] = "images/state_3.png"
-    rect = FilledRect(0, 0, 100, 50, 0, 0, Color(150, 0, 200))
-    text = SurfaceRect.from_image(0, 50, 0, 0, "images/text.png")
+    rect = FilledRect(0, 0, 100, 50, Color(150, 0, 200))
+    text = SurfaceRect.from_image(0, 50, "images/text.png")
     image_list = [Images["state_1"], Images["state_2"], Images["state_3"]]
     point_list = [(0, 100), (100, 100), (50, 0)]
 
@@ -29,12 +29,12 @@ def main():
     f3 = FunctionLoader(print, "You are pressing while hovering over this button.")
     f4 = FunctionLoader(print, "You are hovering over this button.")
 
-    rect_button = RectButton(10, 10, 100, 100, 0, 0, Default.shape_color1, f1, None, None, None)
-    circle_button = CircleButton(120, 10, 50, 0, 0, Default.shape_color2, None, f2, None, None)
-    surf_button = SurfaceButton(230, 10, 0, 0, 100, 100, image_list, None, None, f3, None)
-    pol_button = PolygonButton(340, 10, point_list, 0, 0, Color(0, 200, 50), None, None, None, f4)
+    rect_button = RectButton(10, 10, 100, 100, Default.shape_color1, f1, None, None, None)
+    circle_button = CircleButton(120, 10, 50, Default.shape_color2, None, f2, None, None)
+    surf_button = SurfaceButton(230, 10, 100, 100, image_list, None, None, f3, None)
+    pol_button = PolygonButton(340, 10, point_list, Color(0, 200, 50), None, None, None, f4)
 
-    group_button = GroupButton(450, 10, 0, 0, [rect, text], 100, 100, None, None, f3, f4)
+    group_button = GroupButton(450, 10, [rect, text], 100, 100, None, None, f3, f4)
 
     main_page = Page("main", [rect_button, circle_button, surf_button, pol_button, group_button])
 

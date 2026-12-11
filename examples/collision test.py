@@ -3,7 +3,7 @@ from random import randint
 import pygame
 from pygame import Color
 
-from pygame_work2.mathematics.geometry import Collision, Geometry
+from pygame_work2.mathematics import collision, geometry
 from pygame_work2.pc_input.mouse import Mouse
 from pygame_work2.pc_output.display import Display
 from pygame_work2.pc_output.pages import Application, Page
@@ -11,7 +11,7 @@ from pygame_work2.shapes.basic import FilledCircle
 
 
 def resolve_collision(c1, c2):
-    distance = Geometry.distance((c1.xm, c1.ym), (c2.xm, c2.ym))
+    distance = geometry.distance((c1.xm, c1.ym), (c2.xm, c2.ym))
     displacement = (distance - c1.radius - c2.radius) / 2
 
     c1.move_x(-displacement * (c1.xm - c2.xm) / distance)
@@ -23,7 +23,7 @@ def resolve_collision(c1, c2):
 
 class Particle(FilledCircle):
     def __init__(self, x, y, radius, color):
-        FilledCircle.__init__(self, x, y, radius, 0, 0, color)
+        FilledCircle.__init__(self, x, y, radius, color)
         self.dx = 0
         self.dy = 0
         self.ax = 0
@@ -42,7 +42,7 @@ class MainPage(Page):
         for c1 in self.circles:
             for c2 in self.circles:
                 if c1 != c2:
-                    if Collision.circle_circle(c1, c2):
+                    if collision.circle_circle(c1, c2):
                         resolve_collision(c1, c2)
 
         if Mouse.left.get_press_down():

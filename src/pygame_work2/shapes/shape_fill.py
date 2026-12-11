@@ -1,4 +1,4 @@
-from pygame import draw as _draw, Color as _Color, Surface as _Surface
+from pygame import draw, Color
 
 __all__ = ["transition", "multiple_transitions", "rainbow_transition"]
 
@@ -38,10 +38,10 @@ def transition(surface, x, y, width, height, color_1, color_2, horizontal=True):
 
     for i in range(0, length):
         if horizontal:
-            _draw.rect(surface, (r, g, b), ((x, y), (1, height)))
+            draw.rect(surface, (r, g, b), ((x, y), (1, height)))
             x += 1
         else:
-            _draw.rect(surface, (r, g, b), ((x, y), (width, 1)))
+            draw.rect(surface, (r, g, b), ((x, y), (width, 1)))
             y += 1
         r += dr
         g += dg
@@ -101,6 +101,6 @@ def rainbow_transition(surface, x, y, width, height, rgb=255, horizontal=True):
     :param horizontal: transition is horizontal if True, else transition is vertical
     :type horizontal: bool
     """
-    color_list = [_Color(rgb, 0, 0), _Color(rgb, rgb, 0), _Color(0, rgb, 0), _Color(0, rgb, rgb), _Color(0, 0, rgb),
-                  _Color(rgb, 0, rgb), _Color(rgb, 0, 0)]
+    color_list = [Color(rgb, 0, 0), Color(rgb, rgb, 0), Color(0, rgb, 0), Color(0, rgb, rgb), Color(0, 0, rgb),
+                  Color(rgb, 0, rgb), Color(rgb, 0, 0)]
     multiple_transitions(surface, x, y, width, height, color_list, horizontal)

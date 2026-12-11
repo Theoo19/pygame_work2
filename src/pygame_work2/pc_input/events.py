@@ -1,33 +1,32 @@
-from pygame import event as _event
+from collections import defaultdict
+import pygame
 
 __all__ = ["Events"]
 
 
-class Events:
-    __all = list()
-    __functions = dict()
-    __current = None
+class EventsObject:
+    def __init__(self):
+        self._handlers = defaultdict(list)
 
-    @staticmethod
-    def get_current():
-        return Events.__current
+    def append(self, event_type, func):
+        self._handlers[event_type].append(func)
 
-    @staticmethod
-    def update():
-        Events.__all = _event.get()
-        for event in Events.__all:
-            if event.type in Events.__functions:
-                Events.__current = event
-                Events.__functions[event.type]()
-        Events.__current = None
+    def remove(self, event_type, func):
+        self._handlers[event_type].remove(func)
 
-    @staticmethod
-    def set_new(func, event):
-        Events.__functions[event] = func
+    def clear(self, event_type):
+        self._handlers[event_type].clear()
 
-    @staticmethod
-    def new(event):
+    def new(self, event_type):
         def wrapper(func):
-            Events.__functions[event] = func
+            self.append(event_type, func)
             return func
         return wrapper
+
+    def update(self):
+        for event in pygame.event.get():
+            for func in self._handlers.get(event.type, ()):
+                func(event)
+
+
+Events = EventsObject()

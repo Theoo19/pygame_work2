@@ -1,10 +1,10 @@
-from .key import Key as _Key
-from pygame import K_LSHIFT as _K_LSHIFT, K_RSHIFT as _K_RSHIFT
+from .key import Key
+from pygame import K_LSHIFT, K_RSHIFT
 
 __all__ = ["Keyboard"]
 
 
-class _KeyboardObject:
+class KeyboardObject:
     def __init__(self):
         self.last_key = None
         self.active_keys = list()
@@ -26,8 +26,8 @@ class _KeyboardObject:
     def _active_keys_types(self):
         return list(key.get_type() for key in self.active_keys)
 
-    def key_press_down(self, keypress):
-        self.last_key = _Key(keypress.key, keypress.mod, keypress.unicode)
+    def key_press_down(self, event):
+        self.last_key = Key(event.key, event.mod, event.unicode)
         self.last_key.set_press_down()
         self.active_keys.append(self.last_key)
 
@@ -37,25 +37,15 @@ class _KeyboardObject:
             if keys.issubset(active_keys):
                 func()
 
-    def key_press_up(self, keypress):
+    def key_press_up(self, event):
         for key in self.active_keys:
-            if key.get_type() == keypress.key:
+            if key.get_type() == event.key:
                 key.set_press_up()
-                if self.writing_mode and key.get_type() in (_K_LSHIFT, _K_RSHIFT):
+                if self.writing_mode and key.get_type() in (K_LSHIFT, K_RSHIFT):
                     self.reset_shift()
 
         active_keys = set(key.get_type() for key in self.active_keys)
         for combination in self.__key_binds_up:
-            keys, func = combination
-            if keys.issubset(active_keys):
-                func()
-
-    def update_keys(self):
-        for key in self.active_keys:
-            key.update()
-
-        active_keys = set(key.get_type() for key in self.active_keys)
-        for combination in self.__key_binds_pressed:
             keys, func = combination
             if keys.issubset(active_keys):
                 func()
@@ -71,6 +61,16 @@ class _KeyboardObject:
                 self.active_keys.remove(key)
                 if key == self.last_key:
                     self.last_key = None
+
+    def update_keys(self):
+        for key in self.active_keys:
+            key.update()
+
+        active_keys = set(key.get_type() for key in self.active_keys)
+        for combination in self.__key_binds_pressed:
+            keys, func = combination
+            if keys.issubset(active_keys):
+                func()
 
     def update(self):
         self.reset_last_keys()
@@ -125,4 +125,4 @@ class _KeyboardObject:
         return wrapper
 
 
-Keyboard = _KeyboardObject()
+Keyboard = KeyboardObject()

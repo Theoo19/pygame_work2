@@ -32,12 +32,12 @@ def main():
     Display.clear_icon()
     pygame.display.set_caption("")
 
-    slider = Slider.preset(0, 0, 0, 0, 270, 80, Default.shape_color2, "Example slider", 30, "Arial",
+    slider = Slider.preset(0, 0, 270, 80, Default.shape_color2, "Example slider", 30, "Arial",
                            Color(0, 0, 0), (0, 255), 50, 0, print_value)
-    slider2 = default_slider(290, 0, 0, 0, Default.shape_color1, "Arial", "Slider preset", (-100, 300), 0, 1)
-    checkbox = CheckBox(0, 90, 0, 0, 60, 60, Color(200, 0, 0), Color(0, 200, 0), Color(0, 0, 0), 5, "Arial", 30,
+    slider2 = default_slider(290, 0, Default.shape_color1, "Arial", "Slider preset", (-100, 300), 0, 1)
+    checkbox = CheckBox(0, 90, 60, 60, Color(200, 0, 0), Color(0, 200, 0), Color(0, 0, 0), 5, "Arial", 30,
                                ["Dark mode: "], False, True, toggle_dark_mode)
-    writing_box = WritingBox(0, 160, 0, 0, [["Write something"]], 30, "Arial", Default.shape_color1, 250, 50,
+    writing_box = WritingBox(0, 160, [["Write something"]], 30, "Arial", Default.shape_color1, 250, 50,
                              max_length=20)
 
     slider.value_change_function.set_parameters(slider)

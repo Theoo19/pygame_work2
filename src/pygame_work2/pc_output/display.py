@@ -1,7 +1,6 @@
-from pygame import display as _display, RESIZABLE as _RESIZABLE, FULLSCREEN as _FULLSCREEN,  NOFRAME as _NOFRAME, \
-     SRCALPHA as _SRCAPLHA, error as _error, Surface as _Surface, Color as _Color
-from pygame.image import load as _load
-from ctypes import windll as _windll
+from pygame import display, RESIZABLE, FULLSCREEN, NOFRAME, SRCALPHA, error, Surface, Color
+from pygame.image import load
+from ctypes import windll
 
 __all__ = ["Display"]
 
@@ -27,18 +26,18 @@ class Display:
     __windowed_width = width
     __windowed_height = height
 
-    __fullscreen_width = _windll.user32.GetSystemMetrics(0)
-    __fullscreen_height = _windll.user32.GetSystemMetrics(1)
+    __fullscreen_width = windll.user32.GetSystemMetrics(0)
+    __fullscreen_height = windll.user32.GetSystemMetrics(1)
 
     @staticmethod
     def _update_size():
-        return _display.set_mode((Display.width, Display.height), sum(Display.flags))
+        return display.set_mode((Display.width, Display.height), sum(Display.flags))
 
     @staticmethod
     def _update_fullscreen():
         Display.__windowed_width = Display.width
         Display.__windowed_height = Display.height
-        return _display.set_mode((Display.__fullscreen_width, Display.__fullscreen_height), _FULLSCREEN)
+        return display.set_mode((Display.__fullscreen_width, Display.__fullscreen_height), FULLSCREEN)
 
     @staticmethod
     def _update_windowed():
@@ -53,11 +52,11 @@ class Display:
         Display.reset_background = reset_background
 
         if resizable:
-            Display.flags.add(_RESIZABLE)
+            Display.flags.add(RESIZABLE)
         if fullscreen:
-            Display.flags.add(_FULLSCREEN)
+            Display.flags.add(FULLSCREEN)
         if noframe:
-            Display.flags.add(_NOFRAME)
+            Display.flags.add(NOFRAME)
         Display.surface = Display._update_size()
 
     @staticmethod
@@ -156,11 +155,11 @@ class Display:
     @staticmethod
     def set_resizable(resizable):
         if resizable:
-            Display.flags.add(_RESIZABLE)
+            Display.flags.add(RESIZABLE)
             Display.surface = Display._update_size()
         else:
             try:
-                Display.flags.remove(_RESIZABLE)
+                Display.flags.remove(RESIZABLE)
                 Display.surface = Display._update_size()
             except KeyError:
                 pass
@@ -168,11 +167,11 @@ class Display:
     @staticmethod
     def set_fullscreen(fullscreen):
         if fullscreen:
-            Display.flags.add(_FULLSCREEN)
+            Display.flags.add(FULLSCREEN)
             Display._update_fullscreen()
         else:
             try:
-                Display.flags.remove(_FULLSCREEN)
+                Display.flags.remove(FULLSCREEN)
                 Display._update_windowed()
             except KeyError:
                 pass
@@ -180,11 +179,11 @@ class Display:
     @staticmethod
     def set_noframe(noframe):
         if noframe:
-            Display.flags.add(_NOFRAME)
+            Display.flags.add(NOFRAME)
             Display.surface = Display._update_size()
         else:
             try:
-                Display.flags.remove(_NOFRAME)
+                Display.flags.remove(NOFRAME)
                 Display.surface = Display._update_size()
             except KeyError:
                 pass
@@ -192,19 +191,19 @@ class Display:
     @staticmethod
     def load_icon(filename):
         try:
-            _display.set_icon(_load(filename))
-        except _error:
+            display.set_icon(load(filename))
+        except error:
             print("Error: icon couldn't be loaded")
 
     @staticmethod
     def clear_icon():
-        surface = _Surface((50, 50), _SRCAPLHA)
-        surface.fill(_Color(255, 255, 255, 1))
-        _display.set_icon(surface)
+        surface = Surface((50, 50), SRCALPHA)
+        surface.fill(Color(255, 255, 255, 1))
+        display.set_icon(surface)
 
     @staticmethod
     def set_caption(title, icontitle=""):
-        _display.set_caption(title, icontitle)
+        display.set_caption(title, icontitle)
 
     @staticmethod
     def toggle_fullscreen():
@@ -212,15 +211,15 @@ class Display:
 
     @staticmethod
     def get_resizable():
-        return _RESIZABLE in Display.flags
+        return RESIZABLE in Display.flags
 
     @staticmethod
     def get_fullscreen():
-        return _FULLSCREEN in Display.flags
+        return FULLSCREEN in Display.flags
 
     @staticmethod
     def get_noframe():
-        return _NOFRAME in Display.flags
+        return NOFRAME in Display.flags
 
     @staticmethod
     def fill(color):
@@ -229,15 +228,16 @@ class Display:
 
     @staticmethod
     def flip():
-        if _display.get_active():
-            _display.flip()
+        if display.get_active():
+            display.flip()
 
     @staticmethod
     def update(rects):
-        if _display.get_active():
-            _display.update(rects)
+        if display.get_active():
+            display.update(rects)
 
     @staticmethod
-    def update_shapes_pos(shapes):
-        for shape in shapes:
-            shape.update_alignment(Display.width, Display.height)
+    def update_shapes_layout(layouts):
+        for layout in layouts:
+            if layout is not None:
+                layout.align(Display.width, Display.height)
