@@ -1,5 +1,11 @@
-from pygame_work2 import *
 from random import randint
+
+from pygame_work2.logic.constants import Default, Format
+from pygame_work2.logic.layout import LayoutFill
+from pygame_work2.pc_output.display import Display
+from pygame_work2.pc_output.pages import Application, Page
+from pygame_work2.shapes.basic import Text
+from pygame_work2.shapes.collection import RowsGroup
 
 
 def main():

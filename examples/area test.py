@@ -1,7 +1,17 @@
-from pygame_work2 import *
+from copy import deepcopy
+
 import pygame
 from pygame import Color
-from copy import deepcopy
+
+from pygame_work2.logic.constants import MouseButtonType
+from pygame_work2.mathematics.geometry import Area, Intersect, Points
+from pygame_work2.pc_input.keyboard import Keyboard
+from pygame_work2.pc_input.mouse import Mouse
+from pygame_work2.pc_output.display import Display
+from pygame_work2.pc_output.pages import Application, Page
+from pygame_work2.shapes.basic import FilledPolygon
+from pygame_work2.shapes.button import CircleButton
+from pygame_work2.shapes.collection import DynamicGroup
 
 
 selected_shape = None

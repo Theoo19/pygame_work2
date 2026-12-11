@@ -1,7 +1,16 @@
-from pygame_work2 import *
+from math import pi
+
 import pygame
 from pygame import Color
-from math import pi
+
+from pygame_work2.change.effect import ColorTransition, Rotate
+from pygame_work2.logic.constants import Format, MouseButtonType
+from pygame_work2.mathematics.calculus import ParabolaChange
+from pygame_work2.mathematics.geometry import Points
+from pygame_work2.pc_input.mouse import Mouse
+from pygame_work2.pc_output.display import Display
+from pygame_work2.pc_output.pages import Application, Page
+from pygame_work2.shapes.basic import FilledPolygon
 
 
 @Mouse.key_bind_up(MouseButtonType.left)

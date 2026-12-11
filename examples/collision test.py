@@ -1,9 +1,13 @@
-from pygame_work2 import *
-import pygame
-from pygame import Color
 from random import randint
 
-from pygame_work2 import Circle
+import pygame
+from pygame import Color
+
+from pygame_work2.mathematics.geometry import Collision, Geometry
+from pygame_work2.pc_input.mouse import Mouse
+from pygame_work2.pc_output.display import Display
+from pygame_work2.pc_output.pages import Application, Page
+from pygame_work2.shapes.basic import FilledCircle
 
 
 def resolve_collision(c1, c2):
