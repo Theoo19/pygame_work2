@@ -4,7 +4,7 @@ from pygame import transform, Surface, Color, SRCALPHA, image
 from ..logic.constants import Default, TextStyle
 from ..logic.common import represent, load_font
 from ..mathematics import collision, geometry
-from ..mathematics.shapes import Box, Line, Circle, Ellipse, Polygon
+from ..mathematics.shapes import Rect, Line, Circle, Ellipse, Polygon
 
 __all__ = [
     "SurfaceRect",
@@ -21,7 +21,7 @@ __all__ = [
 ]
 
 
-class SurfaceRect(Surface, Box):
+class SurfaceRect(Surface, Rect):
     """A class to represent a rectangle with a two-dimensional color-array in two-dimensional space."""
 
     def __init__(self, x, y, width, height):
@@ -32,7 +32,7 @@ class SurfaceRect(Surface, Box):
         :type width: float
         :type height: float
         """
-        Box.__init__(self, x, y, width, height)
+        Rect.__init__(self, x, y, width, height)
         Surface.__init__(self, (self.width, self.height), SRCALPHA)
 
     def _update_surface_type(self):
@@ -60,7 +60,7 @@ class SurfaceRect(Surface, Box):
 
         :type d_width: float
         """
-        Box.move_width(self, d_width)
+        Rect.move_width(self, d_width)
         self._update_surface()
 
     def move_height(self, d_height):
@@ -68,7 +68,7 @@ class SurfaceRect(Surface, Box):
 
         :type d_height: float
         """
-        Box.move_height(self, d_height)
+        Rect.move_height(self, d_height)
         self._update_surface()
 
     def move_size(self, d_width, d_height):
@@ -77,7 +77,7 @@ class SurfaceRect(Surface, Box):
         :type d_width: float
         :type d_height: float
         """
-        Box.move_size(self, d_width, d_height)
+        Rect.move_size(self, d_width, d_height)
         self._update_surface()
 
     def set_width(self, width):
@@ -85,7 +85,7 @@ class SurfaceRect(Surface, Box):
 
         :type width: float
         """
-        Box.set_width(self, width)
+        Rect.set_width(self, width)
         self._update_surface()
 
     def set_height(self, height):
@@ -93,7 +93,7 @@ class SurfaceRect(Surface, Box):
 
         :type height: float
         """
-        Box.set_height(self, height)
+        Rect.set_height(self, height)
         self._update_surface()
 
     def set_size(self, width, height):
@@ -102,8 +102,8 @@ class SurfaceRect(Surface, Box):
         :type width: float
         :type height: float
         """
-        Box.set_width(self, width)
-        Box.set_height(self, height)
+        Rect.set_width(self, width)
+        Rect.set_height(self, height)
         self._update_surface()
 
     def chop(self, x, y, width, height):
@@ -204,7 +204,7 @@ class SurfaceRect(Surface, Box):
         return SurfaceRect.from_surface(x, y, image.load(image_path))
 
 
-class FilledRect(Box):
+class FilledRect(Rect):
     """A class to represent a rectangle with color in two-dimensional space."""
 
     def __init__(self, x, y, width, height, color):
@@ -217,7 +217,7 @@ class FilledRect(Box):
         :param color: RGB color
         :type color: _Color or (int, int, int)
         """
-        Box.__init__(self, x, y, width, height)
+        Rect.__init__(self, x, y, width, height)
         self.color = color
 
     def draw(self, surface):
@@ -624,8 +624,8 @@ class Text(SurfaceRect):
         height = self.font.get_height()
 
         if width != self.width or height != self.height:
-            Box.set_width(self, width)
-            Box.set_height(self, height)
+            Rect.set_width(self, width)
+            Rect.set_height(self, height)
             self._update_surface_type()
 
         SurfaceRect.fill(self, Color(0, 0, 0, 0))

@@ -7,12 +7,12 @@ import pytest
 from pygame_work2.logic.constants import Align
 from pygame_work2.logic.layout import (LayoutAnchor, LayoutDefault, LayoutFill, LayoutFraction, LayoutLeftAbove,
                                        LayoutMiddle, LayoutRightBelow)
-from pygame_work2.mathematics.shapes import Box
+from pygame_work2.mathematics.shapes import Rect
 
 
 def make(layout_type, *args, width=20, x=0):
     """Create a box with a layout of the given type and align it in an area from x=50 to x=150."""
-    box = Box(x, 0, width, 10)
+    box = Rect(x, 0, width, 10)
     layout = layout_type(box, *args)
     layout.align_x(100, 50)
     return box, layout
@@ -32,7 +32,7 @@ def test_anchor_positions(layout_type, args, expected_x):
 
 
 def test_layouts_work_on_the_y_axis():
-    box = Box(0, 0, 20, 10)
+    box = Rect(0, 0, 20, 10)
     LayoutMiddle(box).align_y(100, 50)
     assert box.y == 95
 
@@ -42,7 +42,7 @@ def test_default_layout_keeps_position():
 
 
 def test_align_from_rect_uses_the_rect_as_area():
-    box, area = Box(0, 0, 20, 10), Box(50, 30, 100, 40)
+    box, area = Rect(0, 0, 20, 10), Rect(50, 30, 100, 40)
     LayoutMiddle(box).align_from_rect_x(area)
     LayoutMiddle(box).align_from_rect_y(area)
     assert (box.x, box.y) == (90, 45)
@@ -89,12 +89,12 @@ def test_anchor_offset_setter_matches_a_fresh_layout():
     (Align.RIGHT, LayoutRightBelow), (Align.BELOW, LayoutRightBelow), (Align.FILL, LayoutFill),
 ])
 def test_from_variable(value, layout_type):
-    box = Box(0, 0, 20, 10)
+    box = Rect(0, 0, 20, 10)
     layout = LayoutDefault.from_variable(value, box)
     assert type(layout) is layout_type and layout.shape is box
 
 
 def test_from_variable_returns_an_existing_layout_unchanged():
-    box = Box(0, 0, 20, 10)
+    box = Rect(0, 0, 20, 10)
     layout = LayoutMiddle(box, 4)
     assert LayoutDefault.from_variable(layout, box) is layout

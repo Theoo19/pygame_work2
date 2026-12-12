@@ -1,7 +1,7 @@
 """
 from pygame_work2.pc_output.display import Display
 from pygame_work2.pc_output.pages import Application, Page
-from pygame_work2.pc_input.keyboard import Keyboard
+from pygame_work2.controls.keyboard import Keyboard
 
 Application.init("main")
 Display.set_mode(width, height)
@@ -16,6 +16,6 @@ Application.add_page(page)
 Application.loop()
 Application.quit()
 """
-from . import change, logic, mathematics, particles, pc_input, pc_output, shapes
+from . import change, logic, mathematics, particles, controls, pc_output, shapes
 
-__all__ = ["change", "logic", "mathematics", "particles", "pc_input", "pc_output", "shapes"]
+__all__ = ["change", "logic", "mathematics", "particles", "controls", "pc_output", "shapes"]

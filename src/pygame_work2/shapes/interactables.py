@@ -2,11 +2,8 @@ from .basic import FilledRect, Text, LineRect, FilledLine
 from .collection import SurfaceGroup
 from .button import AbstractButton, CircleButton, RectButton
 from ..logic.constants import CharacterType
-# from ..logic.layout import LayoutMiddleX
 from ..logic.common import clamp
 from ..logic.loaders import FunctionLoader
-from ..pc_input.mouse import Mouse
-from ..pc_input.keyboard import Keyboard
 from ..pc_output.pages import Application
 from pygame import Color, K_BACKSPACE
 from math import inf
@@ -160,16 +157,16 @@ class Slider(SurfaceGroup, AbstractSlider):
         self._value_text_y.align_from_rect_y(self.value_rect)
         self._update_draw()
 
-    def move_slider(self):
+    def move_slider(self, mouse):
         """Depending on the position of the mouse, set value to min-value, max-value or anywhere in between."""
-        if Mouse.x < self.line.x:
+        if mouse.x < self.line.x:
             self.circle.set_x(self.line.x - self.circle.radius)
             self.set_value(self.min_value)
-        elif Mouse.x > self.line.x2:
+        elif mouse.x > self.line.x2:
             self.circle.set_x(self.line.x2 - self.circle.radius)
             self.set_value(self.max_value)
         else:
-            self.circle.set_x(Mouse.x - self.circle.radius)
+            self.circle.set_x(mouse.x - self.circle.radius)
             self.update_value()
 
     def set_value(self, value):
@@ -193,12 +190,12 @@ class Slider(SurfaceGroup, AbstractSlider):
         self.circle.set_x(self.line.x + self.line.width * percentage - 10)
         self._update_display_number()
 
-    def loop_behavior(self):
+    def loop_behavior(self, mouse):
         """Code behavior of the slider during the loop of the application."""
         self.value_change = False
         update = self.mouse_states()
         if self.mouse_hover and self.mouse_click:
-            self.move_slider()
+            self.move_slider(mouse)
             update = True
         if update:
             self._update_draw()
@@ -397,21 +394,21 @@ class AbstractWritingBox:
         """Toggle ability of user to edit content of writing-box."""
         self.enabled = not self.enabled
 
-    def update_content(self):
+    def update_content(self, keyboard):
         """Update content of writing-box if a key is pressed and key-type and min- and max-length allow it."""
-        key = Keyboard.last_key
+        key = keyboard.last_key
         if key.get_press_down() or key.get_timed_pressed_interval(Application.ticks):
-            key = Keyboard.last_key
+            key = keyboard.last_key
             if key.check_character_type_validity(self.allowed_chars) and len(self.content) < self.max_length:
                 self.content += key.get_char()
-            elif key.get_type() == K_BACKSPACE and len(self.content) > self.min_length:
+            elif key.type == K_BACKSPACE and len(self.content) > self.min_length:
                 self.content = self.content[:-1]
         self.set_content(self.content)
 
-    def loop_behavior(self):
+    def loop_behavior(self, keyboard):
         """Code behavior of the writing-box during the loop of the application."""
-        if Keyboard.last_key is not None and self.enabled:
-            self.update_content()
+        if keyboard.last_key is not None and self.enabled:
+            self.update_content(keyboard)
             return True
 
 
@@ -470,6 +467,6 @@ class WritingBox(SurfaceGroup, AbstractWritingBox):
         self._update_shape_alignment()
         self._update_draw()
 
-    def loop_behavior(self):
+    def loop_behavior(self, keyboard):
         """Code behavior of the writing-box during the loop of the application."""
-        return AbstractWritingBox.loop_behavior(self)
+        return AbstractWritingBox.loop_behavior(self, keyboard)

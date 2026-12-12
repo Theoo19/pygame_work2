@@ -1,6 +1,5 @@
 from .basic import SurfaceRect, FilledRect, FilledCircle, FilledPolygon
 from .collection import SurfaceGroup
-from ..pc_input.mouse import Mouse
 from ..logic.constants import ButtonState, MouseButton
 from ..logic.loaders import FunctionLoader
 from pygame import Color
@@ -46,7 +45,7 @@ class AbstractButton:
         """
         pass
 
-    def collide_point(self, mouse_object=Mouse):
+    def collide_point(self, mouse_object):
         """Check if a point is within the defined area of the button.
 
         Template to be inherited and modified for visual button classes. If there is a collision, it should return True.
@@ -56,7 +55,7 @@ class AbstractButton:
         """
         return False
 
-    def mouse_states(self, mouse_object=Mouse, mouse_button_type=MouseButton.LEFT):
+    def mouse_states(self, mouse_object, mouse_button_type=MouseButton.LEFT):
         """Update the state_change attribute according to the point position and the mouse button states.
 
         Detect any changes in the state of the button. There is a state change if:
@@ -107,9 +106,9 @@ class AbstractButton:
         self._update_state()
         return self.state_change != ButtonState.NONE
 
-    def loop_behavior(self):
+    def loop_behavior(self, mouse):
         """Code behavior of the shapes during the loop of the application."""
-        return self.mouse_states()
+        return self.mouse_states(mouse)
 
 
 class SurfaceButton(AbstractButton, SurfaceRect):
@@ -143,7 +142,7 @@ class SurfaceButton(AbstractButton, SurfaceRect):
             except IndexError:
                 pass
 
-    def collide_point(self, mouse_object=Mouse):
+    def collide_point(self, mouse_object):
         """Check if a point is within the defined area of the button.
 
         :type mouse_object: _MouseObject
@@ -186,7 +185,7 @@ class RectButton(AbstractButton, FilledRect):
         elif self.state_change == ButtonState.CLICK:
             self.color = self.click_color
 
-    def collide_point(self, mouse_object=Mouse):
+    def collide_point(self, mouse_object):
         """Check if a point is within the defined area of the button.
 
         :type mouse_object: _MouseObject
@@ -242,7 +241,7 @@ class CircleButton(RectButton, FilledCircle):
         """
         FilledCircle.draw(self, surface)
 
-    def collide_point(self, mouse_object=Mouse):
+    def collide_point(self, mouse_object):
         """Check if a point is within the defined area of the button.
 
         :type mouse_object: _MouseObject
@@ -280,7 +279,7 @@ class PolygonButton(FilledPolygon, RectButton):
         """
         FilledPolygon.draw(self, surface)
 
-    def collide_point(self, mouse_object=Mouse):
+    def collide_point(self, mouse_object):
         """Check if a point is within the defined area of the button.
 
         :type mouse_object: _MouseObject
@@ -309,7 +308,7 @@ class GroupButton(AbstractButton, SurfaceGroup):
         SurfaceGroup.__init__(self, x, y, shapes, width, height)
         AbstractButton.__init__(self, press_up_function, press_down_function, pressed_function, hover_function)
 
-    def collide_point(self, mouse_object=Mouse):
+    def collide_point(self, mouse_object):
         """Check if a point is within the defined area of the button.
         
         Here the first shapes in the shapes list is chosen to check the collision against. This is to give the ability

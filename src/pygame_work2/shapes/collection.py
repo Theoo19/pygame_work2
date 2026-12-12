@@ -1,6 +1,6 @@
 from pygame import Color
 from .basic import SurfaceRect
-from ..mathematics.shapes import Box
+from ..mathematics.shapes import Rect
 from ..logic.common import represent
 # from ..logic.layout import LayoutDefault
 
@@ -222,7 +222,7 @@ class Group:
         return represent("shapes_amount", len(self))
 
 
-class StaticGroup(Group, Box):
+class StaticGroup(Group, Rect):
     def __init__(self, x, y, shapes, width, height):
         """Initiate StaticGroup object, inheriting from Group and Box class.
 
@@ -242,7 +242,7 @@ class StaticGroup(Group, Box):
         :type height: float
         """
         Group.__init__(self, *shapes)
-        Box.__init__(self, x, y, width, height)
+        Rect.__init__(self, x, y, width, height)
         self._update_group_dimensions()
 
     # TODO: unify this with RowsGroup
@@ -259,11 +259,11 @@ class StaticGroup(Group, Box):
 
     def _update_width(self):
         """Set the width so it reaches the right edge of the furthest shape (0 without shapes)."""
-        Box.set_width(self, max((shape.x2 - self.x for shape in self.shapes), default=0))
+        Rect.set_width(self, max((shape.x2 - self.x for shape in self.shapes), default=0))
 
     def _update_height(self):
         """Set the height so it reaches the bottom edge of the lowest shape (0 without shapes)."""
-        Box.set_height(self, max((shape.y2 - self.y for shape in self.shapes), default=0))
+        Rect.set_height(self, max((shape.y2 - self.y for shape in self.shapes), default=0))
 
     def _update_size(self):
         self._update_width()
@@ -288,7 +288,7 @@ class StaticGroup(Group, Box):
         :type x: float
         """
         self._update_shapes_x(x - self.x)
-        Box.set_x(self, x)
+        Rect.set_x(self, x)
 
     # TODO: change _update_shapes_y to work with self.rows
     def set_y(self, y):
@@ -298,7 +298,7 @@ class StaticGroup(Group, Box):
         :type y: float
         """
         self._update_shapes_y(y - self.y)
-        Box.set_y(self, y)
+        Rect.set_y(self, y)
 
     # TODO: change _update_shapes_pos to work with self.rows
     def set_pos(self, x, y):
@@ -310,8 +310,8 @@ class StaticGroup(Group, Box):
         :type y: float
         """
         self._update_shapes_pos(x - self.x, y - self.y)
-        Box.set_x(self, x)
-        Box.set_y(self, y)
+        Rect.set_x(self, x)
+        Rect.set_y(self, y)
 
     # TODO: only _update_shape_alignment() should be changed (note already made)
     def set_width(self, width):
@@ -320,7 +320,7 @@ class StaticGroup(Group, Box):
         :param width: new value width
         :type width: float
         """
-        Box.set_width(self, width)
+        Rect.set_width(self, width)
         self._update_shape_alignment()
 
     def set_height(self, height):
@@ -329,7 +329,7 @@ class StaticGroup(Group, Box):
         :param height: new value height
         :type height: float
         """
-        Box.set_height(self, height)
+        Rect.set_height(self, height)
         self._update_shape_alignment()
 
     def set_size(self, width, height):
@@ -340,7 +340,7 @@ class StaticGroup(Group, Box):
         :param height: new value height
         :type height: float
         """
-        Box.set_size(self, width, height)
+        Rect.set_size(self, width, height)
         self._update_shape_alignment()
 
     def __repr__(self):
@@ -381,8 +381,8 @@ class DynamicGroup(StaticGroup):
 
     def _update_pos(self):
         """Move the DynamicGroup to the top-left corner of its shapes (or keep its position without shapes)."""
-        Box.set_x(self, min((shape.x for shape in self.shapes), default=self.x))
-        Box.set_y(self, min((shape.y for shape in self.shapes), default=self.y))
+        Rect.set_x(self, min((shape.x for shape in self.shapes), default=self.x))
+        Rect.set_y(self, min((shape.y for shape in self.shapes), default=self.y))
 
 
 class SurfaceGroup(SurfaceRect, DynamicGroup):

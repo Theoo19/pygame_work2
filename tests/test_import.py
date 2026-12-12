@@ -18,7 +18,7 @@ def test_star_import_exports_only_subpackages():
     exec("from pygame_work2 import *", namespace)
     public = {name for name in namespace if not name.startswith("_")}
 
-    assert public == {"change", "logic", "mathematics", "particles", "pc_input", "pc_output", "shapes"}
+    assert public == {"change", "logic", "mathematics", "particles", "controls", "pc_output", "shapes"}
 
 
 def test_subpackage_star_import_exports_only_modules():

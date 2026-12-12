@@ -5,8 +5,8 @@ from pygame import Color
 
 from pygame_work2.logic.constants import MouseButton
 from pygame_work2.mathematics import intersect, measure, points
-from pygame_work2.pc_input.keyboard import Keyboard
-from pygame_work2.pc_input.mouse import Mouse
+from pygame_work2.controls.keyboard import Keyboard
+from pygame_work2.controls.mouse import Mouse
 from pygame_work2.pc_output.display import Display
 from pygame_work2.pc_output.pages import Application, Page
 from pygame_work2.shapes.basic import FilledPolygon

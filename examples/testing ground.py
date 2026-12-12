@@ -8,7 +8,7 @@ from pygame_work2.logic.constants import MouseButton
 from pygame_work2.logic.layout import LayoutMiddle
 from pygame_work2.mathematics.calculus import ParabolaChange
 from pygame_work2.mathematics import points
-from pygame_work2.pc_input.mouse import Mouse
+from pygame_work2.controls.mouse import Mouse
 from pygame_work2.pc_output.display import Display
 from pygame_work2.pc_output.pages import Application, Page
 from pygame_work2.shapes.basic import FilledPolygon

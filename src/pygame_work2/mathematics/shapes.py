@@ -9,7 +9,7 @@ from ..logic.common import represent
 
 __all__ = [
     "Point",
-    "Box",
+    "Rect",
     "Line",
     "Circle",
     "Ellipse",
@@ -128,6 +128,15 @@ class Point:
         """
         x2, y2 = geometry.rotate_along_origin(self, angle)
         self.set_pos(x2, y2)
+
+    def in_rect(self, rect):
+        return collision.rect_point(rect, self)
+
+    def in_circle(self, circle):
+        return collision.circle_point(circle, self)
+
+    def in_polygon(self, polygon):
+        return collision.polygon_point(polygon, self)
 
     # TODO: what are these methods?
     def add(self, p2):
@@ -255,7 +264,7 @@ class Point:
         return represent("x y", self.x, self.y)
 
 
-class Box(Point):
+class Rect(Point):
     """A class to represent a rectangle with no visual representation in two-dimensional space."""
 
     def __init__(self, x, y, width, height):
@@ -369,15 +378,17 @@ class Box(Point):
         :type item: int
         :rtype: float
         """
-        if item == 0:
-            return self.x
-        if item == 1:
-            return self.y
-        if item == 2:
-            return self.width
-        if item == 3:
-            return self.height
-        raise IndexError
+        match item:
+            case 0:
+                return self.x
+            case 1:
+                return self.y
+            case 2:
+                return self.width
+            case 3:
+                return self.height
+            case _:
+                raise IndexError
 
     def __iter__(self):
         """Initiate iteration sequence.
@@ -401,26 +412,28 @@ class Box(Point):
 
         :rtype: float
         """
-        if self.__index == 0:
-            self.__index += 1
-            return self.x
-        if self.__index == 1:
-            self.__index += 1
-            return self.y
-        if self.__index == 2:
-            self.__index += 1
-            return self.width
-        if self.__index == 3:
-            self.__index += 1
-            return self.height
-        raise StopIteration
+        match self.__index:
+            case 0:
+                self.__index += 1
+                return self.x
+            case 1:
+                self.__index += 1
+                return self.y
+            case 2:
+                self.__index += 1
+                return self.width
+            case 3:
+                self.__index += 1
+                return self.height
+            case _:
+                raise StopIteration
 
     def __repr__(self):
         """Return repr(self)."""
         return represent("x y width height", self.x, self.y, self.width, self.height)
 
 
-class Line(Box):
+class Line(Rect):
     """A class to represent a line with color and thickness in two-dimensional space."""
 
     def __init__(self, x, y, width, height):
@@ -431,7 +444,7 @@ class Line(Box):
         :type width: float
         :type height: float
         """
-        Box.__init__(self, x, y, width, height)
+        Rect.__init__(self, x, y, width, height)
 
     def get_length(self):
         """Get length of the line.
@@ -503,7 +516,7 @@ class Line(Box):
         return Line(x, y, x2 - x, y2 - y)
 
 
-class Circle(Box):
+class Circle(Rect):
     """A class to represent a line with color in two-dimensional space."""
 
     def __init__(self, x, y, radius):
@@ -513,7 +526,7 @@ class Circle(Box):
         :type y: float
         :type radius: float
         """
-        Box.__init__(self, x, y, radius * 2, radius * 2)
+        Rect.__init__(self, x, y, radius * 2, radius * 2)
         self.radius = radius
         self.xm = int(self.x + self.radius)
         self.ym = int(self.y + self.radius)
@@ -531,7 +544,7 @@ class Circle(Box):
 
         :type dx: float
         """
-        Box.move_x(self, dx)
+        Rect.move_x(self, dx)
         self._update_xm()
 
     def move_y(self, dy):
@@ -539,7 +552,7 @@ class Circle(Box):
 
         :type dy: float
         """
-        Box.move_y(self, dy)
+        Rect.move_y(self, dy)
         self._update_ym()
 
     def move(self, dx, dy):
@@ -556,7 +569,7 @@ class Circle(Box):
 
         :type x: float
         """
-        Box.set_x(self, x)
+        Rect.set_x(self, x)
         self._update_xm()
 
     def set_y(self, y):
@@ -564,7 +577,7 @@ class Circle(Box):
 
         :type y: float
         """
-        Box.set_y(self, y)
+        Rect.set_y(self, y)
         self._update_ym()
 
     def set_pos(self, x, y):
@@ -635,8 +648,8 @@ class Circle(Box):
         :type d_radius: float
         """
         self.radius += d_radius
-        Box.move_width(self, d_radius * 2)
-        Box.move_height(self, d_radius * 2)
+        Rect.move_width(self, d_radius * 2)
+        Rect.move_height(self, d_radius * 2)
 
     def set_radius(self, radius):
         """Set radius to a given value.
@@ -644,8 +657,8 @@ class Circle(Box):
         :type radius: float
         """
         self.radius = radius
-        Box.set_width(self, self.radius * 2)
-        Box.set_height(self, self.radius * 2)
+        Rect.set_width(self, self.radius * 2)
+        Rect.set_height(self, self.radius * 2)
 
     def get_middle_pos(self):
         """Get middle x- and y-coordinate.
@@ -677,7 +690,7 @@ class Circle(Box):
         return represent("x y radius", self.x, self.y, self.radius)
 
 
-class Ellipse(Box):
+class Ellipse(Rect):
     """A class to represent an ellipse with color in two-dimensional space."""
 
     def __init__(self, x, y, width, height):
@@ -688,7 +701,7 @@ class Ellipse(Box):
         :type width: float
         :type height: float
         """
-        Box.__init__(self, x, y, width, height)
+        Rect.__init__(self, x, y, width, height)
 
     def draw(self, surface):
         """Draw shapes to a given surface.
@@ -701,7 +714,7 @@ class Ellipse(Box):
         pygame.draw.ellipse(surface, Color(0, 0, 0), ((self.x, self.y), (self.width, self.height)), 1)
 
 
-class Polygon(Box):
+class Polygon(Rect):
     """A class to represent a collection of points with no visual representation in two-dimensional space."""
 
     def __init__(self, x, y, width, height, points):
@@ -713,7 +726,7 @@ class Polygon(Box):
         :type height: float
         :type points: Polygon or list of Point or tuple of Point or list of (float, float) or tuple of (float, float)
         """
-        Box.__init__(self, x, y, width, height)
+        Rect.__init__(self, x, y, width, height)
         self.points = tuple(Point(p[0], p[1]) for p in points)
         self._update_pos()
         self._update_size()
@@ -727,9 +740,9 @@ class Polygon(Box):
                     width = abs(p1.x - p2.x)
                     height = abs(p1.y - p2.y)
                     if width > self.width:
-                        Box.set_width(self, width)
+                        Rect.set_width(self, width)
                     if height > self.height:
-                        Box.set_height(self, height)
+                        Rect.set_height(self, height)
 
     def _update_pos(self):
         """Update points tuple to be compatible with x- and y-coordinate
@@ -798,7 +811,7 @@ class Polygon(Box):
         :type x: float
         """
         self._update_points_x(x - self.x)
-        Box.set_x(self, x)
+        Rect.set_x(self, x)
 
     def set_y(self, y):
         """Set y-coordinate to a given value.
@@ -806,7 +819,7 @@ class Polygon(Box):
         :type y: float
         """
         self._update_points_y(y - self.y)
-        Box.set_y(self, y)
+        Rect.set_y(self, y)
 
     def set_width(self, width):
         """Set width to a given value.
@@ -814,7 +827,7 @@ class Polygon(Box):
         :type width: float
         """
         self._update_points_width(width)
-        Box.set_width(self, width)
+        Rect.set_width(self, width)
 
     def set_height(self, height):
         """Set height to a given value.
@@ -822,7 +835,7 @@ class Polygon(Box):
         :type height: float
         """
         self._update_points_height(height)
-        Box.set_height(self, height)
+        Rect.set_height(self, height)
 
     def set_points(self, points):
         """Set new points and update points tuple to be compatible with x- and y-coordinate.

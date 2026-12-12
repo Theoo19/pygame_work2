@@ -8,7 +8,7 @@ import pygame
 from pygame_work2.logic import constants
 from pygame_work2.logic.constants import Align, ButtonState, CharacterType, MouseButton, TextStyle
 from pygame_work2.logic.layout import LayoutDefault, LayoutFill, LayoutMiddle
-from pygame_work2.pc_input.mouse import Mouse
+from pygame_work2.controls.mouse import Mouse
 from pygame_work2.shapes.basic import _TextObject
 
 
