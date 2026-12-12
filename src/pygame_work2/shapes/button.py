@@ -82,7 +82,7 @@ class AbstractButton:
         :rtype: bool
         """
 
-        mouse_button = mouse_object.get_button(mouse_button_type)
+        mouse_button = mouse_object.buttons[mouse_button_type]
         self.state_change = ButtonState.NONE
         if self.collide_point(mouse_object):
             self.hover_function.execute()

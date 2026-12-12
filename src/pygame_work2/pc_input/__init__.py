@@ -1,3 +1,3 @@
-from . import events, key, mouse, keyboard
+from . import binders, device, events, mouse, keyboard
 
-__all__ = ["events", "key", "mouse", "keyboard"]
+__all__ = ["binders", "device", "events", "mouse", "keyboard"]

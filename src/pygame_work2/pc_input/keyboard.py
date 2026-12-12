@@ -1,7 +1,48 @@
-from .key import Key
 from pygame import K_LSHIFT, K_RSHIFT
 
-__all__ = ["Keyboard"]
+from ..logic.constants import CharacterType
+from .device import Button
+
+__all__ = ["Key",
+           "Keyboard"]
+
+
+class Key(Button):
+    def __init__(self, index, mod=0, unicode=""):
+        Button.__init__(self, index)
+        self._mod = mod
+        self._unicode = unicode
+
+    def is_char(self): return self._unicode != "" and self._unicode.isprintable()
+
+    def is_char_type(self, char_type): return self._unicode != "" and self._unicode in char_type
+
+    def get_mod(self): return self._mod
+
+    def get_unicode(self): return self._unicode
+
+    def get_char(self):
+        if self.is_char(): return self._unicode
+        return None
+
+    def is_alpha(self): return self._unicode.isalpha()
+
+    def is_numeric(self): return self._unicode.isnumeric()
+
+    def is_lower(self): return self._unicode.islower()
+
+    def is_upper(self): return self._unicode.isupper()
+
+    def check_character_type_validity(self, character_preset):
+        match character_preset:
+            case CharacterType.ALL:
+                return self.is_char()
+            case CharacterType.ALPHA:
+                return self.is_alpha()
+            case CharacterType.NUMERIC:
+                return self.is_numeric()
+            case _:
+                return False
 
 
 class KeyboardObject:
@@ -26,7 +67,7 @@ class KeyboardObject:
     def _active_keys_types(self):
         return list(key.get_type() for key in self.active_keys)
 
-    def key_press_down(self, event):
+    def update_key_down(self, event):
         self.last_key = Key(event.key, event.mod, event.unicode)
         self.last_key.set_press_down()
         self.active_keys.append(self.last_key)
@@ -37,7 +78,7 @@ class KeyboardObject:
             if keys.issubset(active_keys):
                 func()
 
-    def key_press_up(self, event):
+    def update_key_up(self, event):
         for key in self.active_keys:
             if key.get_type() == event.key:
                 key.set_press_up()
@@ -75,6 +116,8 @@ class KeyboardObject:
     def update(self):
         self.reset_last_keys()
         self.update_keys()
+        if len(self.active_keys) > 0:
+            print(self.active_keys)
 
     def set_key_bind_down(self, func, *keys):
         Keyboard._add_binds(self.__key_binds_down, func, keys)

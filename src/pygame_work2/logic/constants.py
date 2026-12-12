@@ -5,6 +5,7 @@ from pygame import Color
 
 __all__ = [
     "MouseButton",
+    "InputState",
     "Align",
     "Axis",
     "TextStyle",
@@ -12,6 +13,11 @@ __all__ = [
     "CharacterType",
     "ButtonState",
 ]
+
+class InputState(IntEnum):
+    DOWN = 0
+    UP = 1
+    PRESSED = 2
 
 
 class MouseButton(IntEnum):
@@ -23,6 +29,9 @@ class MouseButton(IntEnum):
 
     SCROLL_UP = pygame.BUTTON_WHEELUP
     SCROLL_DOWN = pygame.BUTTON_WHEELDOWN
+
+    X1 = pygame.BUTTON_X1
+    X2 = pygame.BUTTON_X2
 
 
 class Align(IntEnum):

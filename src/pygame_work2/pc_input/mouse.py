@@ -2,35 +2,37 @@ from pygame import mouse
 from ..mathematics import collision
 from ..mathematics.shapes import Point
 from ..logic.constants import MouseButton
-from .key import Button
+from .device import Button, InputDevice
 
-__all__ = ["MouseObject", "Mouse"]
+__all__ = ["MouseObject",
+           "Mouse"]
 
 
-class MouseObject(Point):
+class MouseObject(InputDevice, Point):
     def __init__(self, x, y):
+        InputDevice.__init__(self)
         Point.__init__(self, x, y)
-        self.left = Button(MouseButton.LEFT)
-        self.middle = Button(MouseButton.MIDDLE)
-        self.right = Button(MouseButton.RIGHT)
-        self.moving = True
+
+        self.buttons = {index: Button(index) for index in MouseButton}
+
+        self.left = self.buttons[MouseButton.LEFT]
+        self.right = self.buttons[MouseButton.RIGHT]
+        self.middle = self.buttons[MouseButton.MIDDLE]
+
+        self.moving = False
         self.visible = True
-        self.scroll = 0
 
         self.dx = 0
         self.dy = 0
 
-        self.__key_binds_down = dict()
-        self.__key_binds_up = dict()
-        self.__key_binds_pressed = dict()
+    def get_press_down_buttons(self):
+        return list(button for button in self.buttons.values() if button.get_press_down())
 
-    def get_button(self, index):
-        if index == MouseButton.LEFT:
-            return self.left
-        if index == MouseButton.MIDDLE:
-            return self.middle
-        if index == MouseButton.RIGHT:
-            return self.middle
+    def get_press_up_buttons(self):
+        return list(button for button in self.buttons.values() if button.get_press_up())
+
+    def get_pressed_buttons(self):
+        return list(button for button in self.buttons.values() if button.get_pressed())
 
     def set_x(self, x):
         Point.set_x(self, x)
@@ -70,93 +72,28 @@ class MouseObject(Point):
     def in_polygon(self, polygon):
         return collision.polygon_point(polygon, self)
 
-    def update_buttons(self):
-        self.left.update()
-        self.right.update()
-        self.middle.update()
-        self.scroll = 0
-
-        if self.left.get_pressed() and self.left.get_type() in self.__key_binds_pressed:
-            self.__key_binds_pressed[self.left.get_type()]()
-        if self.right.get_pressed() and self.right.get_type() in self.__key_binds_pressed:
-            self.__key_binds_pressed[self.right.get_type()]()
-        if self.middle.get_pressed() and self.middle.get_type() in self.__key_binds_pressed:
-            self.__key_binds_pressed[self.middle.get_type()]()
-
     def reset_buttons(self):
-        self.left.reset()
-        self.right.reset()
-        self.middle.reset()
+        for button in self.buttons.values(): button.reset()
 
-    def update_button_up(self, index=1):
-        if index == MouseButton.LEFT:
-            self.left.set_press_up()
-        elif index == MouseButton.MIDDLE:
-            self.middle.set_press_up()
-        elif index == MouseButton.RIGHT:
-            self.right.set_press_up()
+    def update_buttons(self):
+        for button in self.buttons.values(): button.update()
+        self.update_binds_pressed(*self.get_pressed_buttons())
 
-        if index in self.__key_binds_up:
-            self.__key_binds_up[index]()
+    def update_button_up(self, event):
+        button = self.buttons.get(event.button)
+        if button is None: return
+        button.set_press_up()
+        self.update_binds_up(*self.get_press_up_buttons())
 
-    def update_button_down(self, index=1):
-        if index == MouseButton.LEFT:
-            self.left.set_press_down()
-        elif index == MouseButton.MIDDLE:
-            self.middle.set_press_down()
-        elif index == MouseButton.RIGHT:
-            self.right.set_press_down()
-        elif index == MouseButton.SCROLL_DOWN:
-            self.scroll = -1
-        elif index == MouseButton.SCROLL_UP:
-            self.scroll = 1
-
-        if index in self.__key_binds_down:
-            self.__key_binds_down[index]()
+    def update_button_down(self, event):
+        button = self.buttons.get(event.button)
+        if button is None: return
+        button.set_press_down()
+        self.update_binds_down(*self.get_press_down_buttons())
 
     def update(self):
         self.update_pos()
         self.update_buttons()
-
-    def get_scroll(self):
-        return self.scroll == 1 or self.scroll == -1
-
-    def set_key_bind_down(self, func, index):
-        self.__key_binds_down[index] = func
-
-    def set_key_bind_up(self, func, index):
-        self.__key_binds_up[index] = func
-
-    def set_key_bind_pressed(self, func, index):
-        self.__key_binds_pressed[index] = func
-
-    def set_key_bind_scroll(self, func):
-        self.set_key_bind_down(func, MouseButton.SCROLL_DOWN)
-        self.set_key_bind_down(func, MouseButton.SCROLL_UP)
-
-    def key_bind_down(self, index):
-        def wrapper(func):
-            self.set_key_bind_down(func, index)
-            return func
-        return wrapper
-
-    def key_bind_up(self, index):
-        def wrapper(func):
-            self.set_key_bind_up(func, index)
-            return func
-        return wrapper
-
-    def key_bind_pressed(self, index):
-        def wrapper(func):
-            self.set_key_bind_pressed(func, index)
-            return func
-        return wrapper
-
-    def key_bind_scroll(self):
-        def wrapper(func):
-            self.set_key_bind_scroll(func)
-            return func
-        return wrapper
 
 
 Mouse = MouseObject(0, 0)

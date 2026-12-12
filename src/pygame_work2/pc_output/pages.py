@@ -5,9 +5,8 @@ from ..pc_input.events import Events
 from ..pc_input.keyboard import Keyboard
 from ..logic.constants import Default
 from ..logic.timing import Time
-import pygame
 from pygame import VIDEORESIZE, QUIT, MOUSEBUTTONUP, MOUSEBUTTONDOWN, KEYDOWN, KEYUP, K_F4, K_LALT, K_RALT
-from pygame.time import Clock
+import pygame
 
 __all__ = ["Page", "Application"]
 
@@ -148,7 +147,7 @@ class Application:
     selected_name = None
     selected_page = None
     running = True
-    clock = Clock()
+    clock = pygame.time.Clock()
     ticks = Default.ticks
 
     @staticmethod
@@ -204,7 +203,7 @@ class Application:
         Mouse.update()
         Keyboard.update()
         Display.flip()
-        Events.update()
+        Events.update(*pygame.event.get())
         Application.clock.tick(Application.ticks)
 
     @staticmethod
@@ -233,19 +232,19 @@ class Application:
     @staticmethod
     @Events.new(MOUSEBUTTONDOWN)
     def update_mouse_button_down(event):
-        Mouse.update_button_down(event.button)
+        Mouse.update_button_down(event)
 
     @staticmethod
     @Events.new(MOUSEBUTTONUP)
     def update_mouse_button_up(event):
-        Mouse.update_button_up(event.button)
+        Mouse.update_button_up(event)
 
     @staticmethod
     @Events.new(KEYDOWN)
     def update_keyboard_down(event):
-        Keyboard.key_press_down(event)
+        Keyboard.update_key_down(event)
 
     @staticmethod
     @Events.new(KEYUP)
     def update_keyboard_up(event):
-        Keyboard.key_press_up(event)
+        Keyboard.update_key_up(event)
