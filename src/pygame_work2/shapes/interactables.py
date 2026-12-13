@@ -1,12 +1,13 @@
-from .basic import FilledRect, Text, LineRect, FilledLine
-from .collection import SurfaceGroup
-from .button import AbstractButton, CircleButton, RectButton
+from pygame import Color, K_BACKSPACE
+from math import inf
+
 from ..logic.constants import CharacterType
 from ..logic.common import clamp
 from ..logic.loaders import FunctionLoader
-from ..pc_output.pages import Application
-from pygame import Color, K_BACKSPACE
-from math import inf
+from ..application import Application
+from .basic import FilledRect, Text, LineRect, FilledLine
+from .collection import SurfaceGroup
+from .button import AbstractButton, CircleButton, RectButton
 
 __all__ = [
     "AbstractSlider",
@@ -190,12 +191,12 @@ class Slider(SurfaceGroup, AbstractSlider):
         self.circle.set_x(self.line.x + self.line.width * percentage - 10)
         self._update_display_number()
 
-    def loop_behavior(self, mouse):
+    def update(self, application):
         """Code behavior of the slider during the loop of the application."""
         self.value_change = False
         update = self.mouse_states()
         if self.mouse_hover and self.mouse_click:
-            self.move_slider(mouse)
+            self.move_slider(application.mouse)
             update = True
         if update:
             self._update_draw()
@@ -405,10 +406,10 @@ class AbstractWritingBox:
                 self.content = self.content[:-1]
         self.set_content(self.content)
 
-    def loop_behavior(self, keyboard):
+    def update(self, application):
         """Code behavior of the writing-box during the loop of the application."""
-        if keyboard.last_key is not None and self.enabled:
-            self.update_content(keyboard)
+        if application.keyboard.last_key is not None and self.enabled:
+            self.update_content(application.keyboard)
             return True
 
 
@@ -467,6 +468,6 @@ class WritingBox(SurfaceGroup, AbstractWritingBox):
         self._update_shape_alignment()
         self._update_draw()
 
-    def loop_behavior(self, keyboard):
+    def update(self, application):
         """Code behavior of the writing-box during the loop of the application."""
-        return AbstractWritingBox.loop_behavior(self, keyboard)
+        return AbstractWritingBox.update(self, application)

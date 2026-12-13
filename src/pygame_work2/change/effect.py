@@ -1,8 +1,9 @@
+from copy import deepcopy
+
 from ..logic.common import clamp
 from ..logic.timing import CountUp
 from ..mathematics.calculus import LinearChange
 from ..mathematics.shapes import Point
-from copy import deepcopy
 
 __all__ = ["AbstractEffect", "Move", "Resize", "ColorTransition", "Rotate"]
 

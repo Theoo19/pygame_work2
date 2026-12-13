@@ -5,8 +5,9 @@ from pygame import Color
 
 from pygame_work2.mathematics import collision, geometry
 from pygame_work2.controls.mouse import Mouse
-from pygame_work2.pc_output.display import Display
-from pygame_work2.pc_output.pages import Application, Page
+from pygame_work2.output.display import Display
+from pygame_work2.application import Application
+from pygame_work2.scene import Page
 from pygame_work2.shapes.basic import FilledCircle
 
 

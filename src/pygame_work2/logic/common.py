@@ -1,7 +1,8 @@
-from .loaders import Fonts
 import pygame
 from pygame import error, Surface, SRCALPHA
 from pygame.image import load
+
+from .loaders import Fonts
 
 __all__ = ["clamp", "represent", "load_font", "frames_from_image"]
 

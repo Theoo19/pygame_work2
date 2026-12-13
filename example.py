@@ -1,9 +1,9 @@
 import pygame
 from pygame import Color
-from pygame_work2.logic.constants import MouseButton
 from pygame_work2.change import layout
-from pygame_work2.pc_output.display import Display
-from pygame_work2.pc_output.pages import Application, Scene
+from pygame_work2.output.display import Display
+from pygame_work2.application import Application
+from pygame_work2.scene import Scene
 from pygame_work2.shapes.button import RectButton
 
 
@@ -14,8 +14,13 @@ def main():
     button1 = RectButton(10, 10, 200, 50, Color(255, 0, 0), None, None, None, None)
     button2 = RectButton(0, 0, 200, 50, Color(0, 255, 0), None, None, None, None)
 
+    layout1 = layout.Right(button1)
+    layout2 = layout.MiddleX(button2)
+    layout3 = layout.MiddleY(button2, offset=-50)
+
     scene = Scene()
     scene.shapes = [button1, button2]
+    scene.layouts = [layout1, layout2, layout3]
 
     # Initiate display
     display = Display(600, 600, resizable=True)

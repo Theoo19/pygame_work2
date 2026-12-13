@@ -1,8 +1,9 @@
-from .basic import SurfaceRect, FilledRect, FilledCircle, FilledPolygon
-from .collection import SurfaceGroup
+from pygame import Color
+
 from ..logic.constants import ButtonState, MouseButton
 from ..logic.loaders import FunctionLoader
-from pygame import Color
+from .basic import SurfaceRect, FilledRect, FilledCircle, FilledPolygon
+from .collection import SurfaceGroup
 
 __all__ = [
     "AbstractButton",
@@ -106,9 +107,9 @@ class AbstractButton:
         self._update_state()
         return self.state_change != ButtonState.NONE
 
-    def loop_behavior(self, mouse):
+    def update(self, application):
         """Code behavior of the shapes during the loop of the application."""
-        return self.mouse_states(mouse)
+        return self.mouse_states(application.mouse)
 
 
 class SurfaceButton(AbstractButton, SurfaceRect):

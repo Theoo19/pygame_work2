@@ -6,11 +6,12 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 
 def test_package_imports():
-    from pygame_work2.pc_output.display import Display
-    from pygame_work2.pc_output.pages import Application, Page
+    from pygame_work2.application import Application
+    from pygame_work2.output.display import Display
+    from pygame_work2.scene import Scene
     from pygame_work2.shapes.basic import FilledRect
 
-    assert Application and Page and Display and FilledRect
+    assert Application and Scene and Display and FilledRect
 
 
 def test_star_import_exports_only_subpackages():
@@ -18,7 +19,8 @@ def test_star_import_exports_only_subpackages():
     exec("from pygame_work2 import *", namespace)
     public = {name for name in namespace if not name.startswith("_")}
 
-    assert public == {"change", "logic", "mathematics", "particles", "controls", "pc_output", "shapes"}
+    assert public == {"application", "change", "logic", "mathematics", "particles", "controls", "output",
+                      "scene", "shapes"}
 
 
 def test_subpackage_star_import_exports_only_modules():

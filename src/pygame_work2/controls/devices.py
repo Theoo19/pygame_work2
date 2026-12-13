@@ -52,12 +52,6 @@ class InputDevice:
     def clear_binds(self, binds_index, *button_types):
         self._binds[binds_index].clear(*button_types)
 
-    def new(self, binds_index, *button_types):
-        def wrapper(func):
-            self.append_binds(binds_index, func, *button_types)
-            return func
-        return wrapper
-
     def update_binds(self, binds_index, *active_events):
         self._binds[binds_index].update(*active_events)
 
@@ -78,12 +72,6 @@ class InputDevice:
     def clear_binds_up(self, *button_types): self.clear_binds(InputState.UP, *button_types)
 
     def clear_binds_pressed(self, *button_types): self.clear_binds(InputState.PRESSED, *button_types)
-
-    def new_down(self, *button_types): return self.new(InputState.DOWN, *button_types)
-    
-    def new_up(self, *button_types): return self.new(InputState.UP, *button_types)
-    
-    def new_pressed(self, *button_types): return self.new(InputState.PRESSED, *button_types)
 
     def update_binds_down(self, *active_events): self.update_binds(InputState.DOWN, *active_events)
 

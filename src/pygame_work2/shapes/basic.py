@@ -1,5 +1,4 @@
-import pygame
-from pygame import transform, Surface, Color, SRCALPHA, image
+from pygame import draw, transform, Surface, Color, SRCALPHA, image
 
 from ..logic.constants import Default, TextStyle
 from ..logic.common import represent, load_font
@@ -151,7 +150,7 @@ class SurfaceRect(Surface, Rect):
         """
         image.save(self, filename)
 
-    def tostring(self, str_format, flipped=False):
+    def tobytes(self, str_format, flipped=False):
         """Get string version of own surface.
 
         :param str_format: P, RGB, RGBX, RGBA, ARGB, RGBA_PREMULT, ARGB_PREMULT
@@ -160,7 +159,7 @@ class SurfaceRect(Surface, Rect):
         :return: string of surface
         :rtype: bytes
         """
-        return image.tostring(self, str_format, flipped)
+        return image.tobytes(self, str_format, flipped)
 
     def draw(self, surface):
         """Draw SurfaceRect to a given surface.
@@ -225,7 +224,7 @@ class FilledRect(Rect):
 
         :type surface: _Surface
         """
-        pygame.draw.rect(surface, self.color, ((self.x, self.y), (self.width, self.height)))
+        draw.rect(surface, self.color, ((self.x, self.y), (self.width, self.height)))
 
 
 class FilledLine(Line):
@@ -249,7 +248,7 @@ class FilledLine(Line):
 
         :type surface: _Surface
         """
-        pygame.draw.line(surface, self.color, (self.x, self.y), (self.x2, self.y2), self.thickness)
+        draw.line(surface, self.color, (self.x, self.y), (self.x2, self.y2), self.thickness)
 
     def __repr__(self):
         """Return repr(self)."""
@@ -297,7 +296,7 @@ class FilledCircle(Circle):
 
         :type surface: _Surface
         """
-        pygame.draw.circle(surface, self.color, self.get_middle_pos(), int(self.radius))
+        draw.circle(surface, self.color, self.get_middle_pos(), int(self.radius))
 
 
 class FilledEllipse(Ellipse):
@@ -310,7 +309,7 @@ class FilledEllipse(Ellipse):
 
         :type surface: _Surface
         """
-        pygame.draw.ellipse(surface, self.color, ((self.x, self.y), (self.width, self.height)))
+        draw.ellipse(surface, self.color, ((self.x, self.y), (self.width, self.height)))
 
 
 class FilledPolygon(Polygon):
@@ -334,7 +333,7 @@ class FilledPolygon(Polygon):
         :type surface: _Surface
         """
         if len(self.points) > 0:
-            pygame.draw.polygon(surface, self.color, self.points)
+            draw.polygon(surface, self.color, self.points)
 
 
 class LineRect(FilledRect):
@@ -359,10 +358,10 @@ class LineRect(FilledRect):
 
         :type surface: _Surface
         """
-        pygame.draw.rect(surface, self.color, ((self.x, self.y), (self.width, self.thickness)))
-        pygame.draw.rect(surface, self.color, ((self.x, self.y2 - self.thickness), (self.width, self.thickness)))
-        pygame.draw.rect(surface, self.color, ((self.x, self.y), (self.thickness, self.height)))
-        pygame.draw.rect(surface, self.color, ((self.x2 - self.thickness, self.y), (self.thickness, self.height)))
+        draw.rect(surface, self.color, ((self.x, self.y), (self.width, self.thickness)))
+        draw.rect(surface, self.color, ((self.x, self.y2 - self.thickness), (self.width, self.thickness)))
+        draw.rect(surface, self.color, ((self.x, self.y), (self.thickness, self.height)))
+        draw.rect(surface, self.color, ((self.x2 - self.thickness, self.y), (self.thickness, self.height)))
 
     def __repr__(self):
         """Return repr(self)."""
@@ -390,7 +389,7 @@ class LineCircle(FilledCircle):
 
         :type surface: _Surface
         """
-        pygame.draw.circle(surface, self.color, (self.xm, self.ym), self.radius, self.thickness)
+        draw.circle(surface, self.color, (self.xm, self.ym), self.radius, self.thickness)
 
     def __repr__(self):
         """Return repr(self)."""
@@ -419,7 +418,7 @@ class LineEllipse(FilledEllipse):
 
         :type surface: _Surface
         """
-        pygame.draw.ellipse(surface, self.color, ((self.x, self.y), (self.width, self.height)), self.thickness)
+        draw.ellipse(surface, self.color, ((self.x, self.y), (self.width, self.height)), self.thickness)
 
     def __repr__(self):
         """Return repr(self)."""
@@ -447,7 +446,7 @@ class LinePolygon(FilledPolygon):
 
         :type surface: _Surface
         """
-        pygame.draw.polygon(surface, self.color, self.points, self.thickness)
+        draw.polygon(surface, self.color, self.points, self.thickness)
 
     def __repr__(self):
         """Return repr(self)."""

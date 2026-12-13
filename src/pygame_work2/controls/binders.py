@@ -20,12 +20,6 @@ class FuncBinder:
         value = self._binds.get(frozenset(event_types))
         if value is not None: value.clear()
 
-    def new(self, *event_types):
-        def wrapper(func):
-            self.append(func, *event_types)
-            return func
-        return wrapper
-
     def execute(self, event_types, *relevant_events):
         for func in self._binds[event_types]: func(*relevant_events)
 

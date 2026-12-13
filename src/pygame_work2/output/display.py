@@ -1,9 +1,8 @@
-from math import inf
 from pygame import display, RESIZABLE, FULLSCREEN, NOFRAME, SRCALPHA, Surface, Color
 from pygame.image import load
+from math import inf
 
 from ..logic.common import clamp
-
 
 __all__ = ["Display"]
 

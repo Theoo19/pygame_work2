@@ -1,8 +1,9 @@
 from random import randint
 
 from pygame_work2.logic.constants import Align, Default
-from pygame_work2.pc_output.display import Display
-from pygame_work2.pc_output.pages import Application, Page
+from pygame_work2.output.display import Display
+from pygame_work2.application import Application
+from pygame_work2.scene import Page
 from pygame_work2.shapes.basic import Text
 from pygame_work2.shapes.collection import RowsGroup
 

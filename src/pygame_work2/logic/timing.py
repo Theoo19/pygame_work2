@@ -1,7 +1,8 @@
-from .constants import Default
-from .loaders import FunctionLoader
 from copy import deepcopy
 from math import inf
+
+from .constants import Default
+from .loaders import FunctionLoader
 
 __all__ = ["Time", "Timer", "CountDown", "CountUp", "ResetTimer"]
 

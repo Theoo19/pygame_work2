@@ -1,7 +1,8 @@
-from ..mathematics.shapes import Rect
-from ..logic.timing import ResetTimer
 from pygame.image import load
 from math import inf
+
+from ..mathematics.shapes import Rect
+from ..logic.timing import ResetTimer
 from ..logic.common import frames_from_image
 
 __all__ = ["LoopRect"]
@@ -11,7 +12,7 @@ class LoopRect(Rect, ResetTimer):
     def __init__(self, x, y, width, height, frames, factor=1, max_iter=inf):
         self._frames = frames
         Rect.__init__(self, x, y, width, height)
-        ResetTimer.__init__(self, 1, factor, max_iter=inf)
+        ResetTimer.__init__(self, 1, factor, max_iter=max_iter)
         self._update_frames()
 
     def _update_frames(self):

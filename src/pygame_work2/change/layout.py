@@ -1,7 +1,3 @@
-"""Layouts that position (and for LayoutFill, size) a shape within an area such as the window or a group.
-
-Each layout handles one axis: a shape has one layout for x (x_mode) and one for y (y_mode).
-"""
 from pygame_work2.logic.constants import Align, Axis
 
 __all__ = [

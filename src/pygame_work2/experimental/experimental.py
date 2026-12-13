@@ -1,6 +1,7 @@
-from .mathematics.shapes import Rect
 from pygame import Surface, SRCALPHA
 from pygame.transform import smoothscale
+
+from pygame_work2.mathematics.shapes import Rect
 
 __all__ = ["Image"]
 

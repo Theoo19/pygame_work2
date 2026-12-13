@@ -1,11 +1,9 @@
 """Shapes without a visual representation: points, boxes, rects, lines, circles, ellipses and polygons."""
+from pygame import draw, Color
 from copy import deepcopy
 
-import pygame
-from pygame import Color
-
-from . import collision, geometry
 from ..logic.common import represent
+from . import collision, geometry
 
 __all__ = [
     "Point",
@@ -74,25 +72,6 @@ class Point:
         self.set_x(x)
         self.set_y(y)
 
-    def draw(self, surface):
-        """Draw shapes to a given surface.
-
-        This function is meant as a template for all subclasses to inherit and fill in when necessary. This class will
-        have a basic black ring as representation on a surface.
-
-        :type surface: _Surface
-        """
-        pygame.draw.circle(surface, Color(0, 0, 0), (self.x, self.y), 5, 1)
-
-    def loop_behavior(self):
-        """Code behavior of the shapes during the loop of the application.
-
-        This function is meant as a template for all subclasses to inherit and fill in when necessary. This function
-        will be called once per application tick and will alter the behavior of a shapes during its presence in the
-        application. This class should have no extra behavior during the application loop.
-        """
-        pass
-
     def distance_to(self, point):
         """Calculate distance between self and given point.
 
@@ -137,6 +116,25 @@ class Point:
 
     def in_polygon(self, polygon):
         return collision.polygon_point(polygon, self)
+
+    def draw(self, surface):
+        """Draw shapes to a given surface.
+
+        This function is meant as a template for all subclasses to inherit and fill in when necessary. This class will
+        have a basic black ring as representation on a surface.
+
+        :type surface: _Surface
+        """
+        draw.circle(surface, Color(0, 0, 0), (self.x, self.y), 5, 1)
+
+    def update(self, application):
+        """Code behavior of the shapes during the loop of the application.
+
+        This function is meant as a template for all subclasses to inherit and fill in when necessary. This function
+        will be called once per application tick and will alter the behavior of a shapes during its presence in the
+        application. This class should have no extra behavior during the application loop.
+        """
+        pass
 
     # TODO: what are these methods?
     def add(self, p2):
@@ -202,7 +200,7 @@ class Point:
     def __truediv__(self, n):
         """Return self / n."""
         p1 = deepcopy(self)
-        self.truediv(n)
+        p1.truediv(n)
         return p1
 
     def __floordiv__(self, n):
@@ -362,7 +360,7 @@ class Rect(Point):
 
         :type surface: _Surface
         """
-        pygame.draw.rect(surface, Color(0, 0, 0), ((self.x, self.y), (self.width, self.height)), 1)
+        draw.rect(surface, Color(0, 0, 0), ((self.x, self.y), (self.width, self.height)), 1)
 
     def collide_point(self, point):
         """Check if point is within the boundaries of the Rect
@@ -484,7 +482,7 @@ class Line(Rect):
 
         :type surface: _Surface
         """
-        pygame.draw.line(surface, Color(0, 0, 0), (self.x, self.y), (self.x2, self.y2), 1)
+        draw.line(surface, Color(0, 0, 0), (self.x, self.y), (self.x2, self.y2), 1)
 
     def __repr__(self):
         """Return repr(self)."""
@@ -647,9 +645,7 @@ class Circle(Rect):
 
         :type d_radius: float
         """
-        self.radius += d_radius
-        Rect.move_width(self, d_radius * 2)
-        Rect.move_height(self, d_radius * 2)
+        self.set_radius(self.radius + d_radius)
 
     def set_radius(self, radius):
         """Set radius to a given value.
@@ -659,6 +655,8 @@ class Circle(Rect):
         self.radius = radius
         Rect.set_width(self, self.radius * 2)
         Rect.set_height(self, self.radius * 2)
+        self._update_xm()
+        self._update_ym()
 
     def get_middle_pos(self):
         """Get middle x- and y-coordinate.
@@ -675,7 +673,7 @@ class Circle(Rect):
 
         :type surface: _Surface
         """
-        pygame.draw.circle(surface, Color(0, 0, 0), (self.xm, self.ym), int(self.radius), 1)
+        draw.circle(surface, Color(0, 0, 0), (self.xm, self.ym), int(self.radius), 1)
 
     def collide_point(self, point):
         """Check if point is within the boundaries of the Circle
@@ -711,7 +709,7 @@ class Ellipse(Rect):
 
         :type surface: _Surface
         """
-        pygame.draw.ellipse(surface, Color(0, 0, 0), ((self.x, self.y), (self.width, self.height)), 1)
+        draw.ellipse(surface, Color(0, 0, 0), ((self.x, self.y), (self.width, self.height)), 1)
 
 
 class Polygon(Rect):
@@ -855,7 +853,7 @@ class Polygon(Rect):
 
         :type surface: _Surface
         """
-        pygame.draw.polygon(surface, Color(0, 0, 0), self.points, 1)
+        draw.polygon(surface, Color(0, 0, 0), self.points, 1)
 
     def get_points_avg(self):
         return geometry.get_points_avg(self)

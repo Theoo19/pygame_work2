@@ -1,5 +1,5 @@
-from .basic import FilledRect
 from ..logic.common import clamp
+from .basic import FilledRect
 
 __all__ = ["ProgressBar"]
 

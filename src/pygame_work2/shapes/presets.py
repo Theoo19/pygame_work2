@@ -1,10 +1,10 @@
 from pygame import Color
+
+from ..logic.constants import Default
 from .basic import Text
+from .button import RectButton
 from .collection import SurfaceGroup
 from .interactables import Slider, CheckBox
-from .button import RectButton
-from ..logic.constants import Default
-# from ..logic.layout import LayoutMiddleX
 
 __all__ = ["default_slider", "default_check_box", "default_button"]
 
