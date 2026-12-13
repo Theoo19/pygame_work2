@@ -1,8 +1,8 @@
-from pygame import mouse
+from pygame import mouse, Vector2
 from pygame.constants import KMOD_SHIFT
 
 from ..logic.constants import InputState, MouseButton, KeyboardKey
-from ..mathematics.shapes import Point
+
 from .binders import ButtonFuncBinder
 from .buttons import Button, Key
 
@@ -80,10 +80,10 @@ class InputDevice:
     def update_binds_pressed(self, *active_events): self.update_binds(InputState.PRESSED, *active_events)
 
 
-class Mouse(InputDevice, Point):
+class Mouse(InputDevice, Vector2):
     def __init__(self, x, y):
         InputDevice.__init__(self, {index: Button(index) for index in MouseButton})
-        Point.__init__(self, x, y)
+        self._pos = Vector2(x, y)
 
         self.left = self.buttons[MouseButton.LEFT]
         self.right = self.buttons[MouseButton.RIGHT]
@@ -115,17 +115,9 @@ class Mouse(InputDevice, Point):
         self.update_buttons()
         self.update_pos()
 
-    def set_x(self, x):
-        Point.set_x(self, x)
-        mouse.set_pos(self.x, self.y)
-
-    def set_y(self, y):
-        Point.set_y(self, y)
-        mouse.set_pos(self.x, self.y)
-
     def set_pos(self, x, y):
-        Point.set_pos(self, x, y)
-        mouse.set_pos(self.x, self.y)
+        self._pos.update(x, y)
+        mouse.set_pos(self._pos)
 
     def set_visible(self, visible):
         self.visible = visible

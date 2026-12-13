@@ -1,9 +1,9 @@
+from pygame import Vector2
 from copy import deepcopy
 
 from ..logic.common import clamp
 from ..logic.timing import CountUp
 from ..mathematics.calculus import LinearChange
-from ..mathematics.shapes import Point
 
 __all__ = ["AbstractEffect", "Move", "Resize", "ColorTransition", "Rotate"]
 
@@ -35,7 +35,7 @@ class AbstractEffect(CountUp):
 
 class Move(AbstractEffect):
     def __init__(self, shape, new_pos, ticks, motion_class=LinearChange, factor=1, fixed_end=True):
-        AbstractEffect.__init__(self, shape, Point(shape.x, shape.y), new_pos, ticks, factor, fixed_end)
+        AbstractEffect.__init__(self, shape, Vector2(shape.x, shape.y), new_pos, ticks, factor, fixed_end)
         self.motion_x = motion_class(self.result.x - self.shape.x, ticks)
         self.motion_y = motion_class(self.result.y - self.shape.y, ticks)
 

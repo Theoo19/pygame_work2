@@ -38,6 +38,10 @@ def point_point(point_1, point_2):
     return x1 == x2 and y1 == y2
 
 
+def shape_point(shape, point):
+    raise NotImplementedError
+
+
 def rect_point(rect, point):
     """Calculate if point is in rect.
 
@@ -60,6 +64,10 @@ def circle_point(circle, point):
     if not rect_point(circle, point):
         return False
     return geometry.distance_squared(point, (circle.xm, circle.ym)) < circle.radius ** 2
+
+
+def ellipse_point(ellipse, point):
+    raise NotImplementedError
 
 
 def polygon_point(polygon, point):

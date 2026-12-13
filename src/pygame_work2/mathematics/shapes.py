@@ -1,11 +1,13 @@
 from pygame import Vector2
-from math import degrees, radians
+from abc import ABC, abstractmethod
+from math import degrees, radians, inf
 
-from ..logic.common import represent
 from . import collision, geometry
 
 __all__ = [
-    "Point",
+    "Vector2",
+    "Shape",
+    "PointsShape",
     "Rect",
     "Line",
     "Circle",
@@ -14,280 +16,288 @@ __all__ = [
 ]
 
 
-class Point(Vector2):
-    # TODO add collision method with operator overloading
-    def collide_shape(self, shape):
-        return False
-        # return collision.rect_point(rect, self)
-        # return collision.circle_point(circle, self)
-        # return collision.polygon_point(polygon, self)
+class Shape(ABC):
+    # Updating methods each class should implement
+    @abstractmethod
+    def _bounds(self): ...
 
-    def angle_rad_to(self, point): return geometry.angle(self, point)
+    @abstractmethod
+    def _translate(self, dx, dy): ...
 
-    def gradient(self, point): return geometry.gradient(self, point)
+    @abstractmethod
+    def _resize(self, width, height): ...
 
+    @abstractmethod
+    def collide_point(self, point): ...
 
-class Size(Vector2):
-    def __init__(self, width, height):
-        super().__init__(width, height)
+    # Setters based on _translate and _resize
+    def move(self, dx, dy): self._translate(dx, dy)
+    def set_pos(self, x, y): self._translate(x - self.x, y - self.y)
+    def set_pos_m(self, xm, ym): self._translate(xm - self.xm, ym - self.ym)
+    def set_pos_2(self, x2, y2): self._translate(x2 - self.x2, y2 - self.y2)
+    def set_size(self, width, height): self._resize(width, height)
 
+   # Scalar position properties
     @property
-    def width(self): return self.x
-    @width.setter
-    def width(self, value): self.x = value
-
-    @property
-    def height(self): return self.y
-    @height.setter
-    def height(self, value): self.y = value
-
-
-class Rect:
-    def __init__(self, x, y, width, height):
-        self._pos = Point(x, y)
-        self._size = Size(width, height)
-
-    def set_pos(self, x, y): self._pos.update(x, y)
-
-    def set_pos_m(self, xm, ym):
-        self.xm = xm
-        self.ym = ym
-        
-    def set_pos_2(self, x2, y2):
-        self.x2 = x2
-        self.y2 = y2
-
-    def set_size(self, width, height): self._size.update(width, height)
-
-    # Rect properties
-    @property
-    def pos(self): return self._pos.copy()
-    @pos.setter
-    def pos(self, value): self.set_pos(*value)
-
-    @property
-    def pos_m(self): return Point(self.xm, self.ym)
-    @pos_m.setter
-    def pos_m(self, value): self.set_pos_m(*value)
-    
-    @property
-    def pos_2(self): return Point(self.x2, self.y2)
-    @pos_2.setter
-    def pos_2(self, value): self.set_pos_2(*value)
-
-    @property
-    def size(self): return self._size.copy()
-    @size.setter
-    def size(self, value): self.set_size(*value)
-
-    # Scalar position properties
-    @property
-    def x(self): return self._pos.x
+    def x(self): return self._bounds()[0]
     @x.setter
     def x(self, value): self.set_pos(value, self.y)
 
     @property
-    def y(self): return self._pos.y
+    def y(self): return self._bounds()[1]
     @y.setter
     def y(self, value): self.set_pos(self.x, value)
 
     @property
     def xm(self): return self.x + self.width / 2
     @xm.setter
-    def xm(self, value): self.x = value - self.width / 2
+    def xm(self, value): self.move(value - self.xm, 0)
 
     @property
     def ym(self): return self.y + self.height / 2
     @ym.setter
-    def ym(self, value): self.y = value - self.height / 2
+    def ym(self, value): self.move(0, value - self.ym)
 
     @property
     def x2(self): return self.x + self.width
     @x2.setter
-    def x2(self, value): self.x = value - self.width
+    def x2(self, value): self.move(value - self.x2, 0)
 
     @property
     def y2(self): return self.y + self.height
     @y2.setter
-    def y2(self, value): self.y = value - self.height
+    def y2(self, value): self.move(0, value - self.y2)
 
-    # Scalars size properties
+    # Scalar size properties
     @property
-    def width(self): return self._size.width
+    def width(self): return self._bounds()[2]
     @width.setter
     def width(self, value): self.set_size(value, self.height)
 
     @property
-    def height(self): return self._size.height
+    def height(self): return self._bounds()[3]
     @height.setter
     def height(self, value): self.set_size(self.width, value)
-    
-    def collide_point(self, point): return collision.rect_point(self, point)
 
-    def __iter__(self):
-        yield self.x
-        yield self.y
-        yield self.width
-        yield self.height
-
-    def __len__(self):
-        return 4
-
-    def __getitem__(self, index):
-        return tuple(self)[index]
-
-    def __str__(self):
-        return represent("pos size", self.pos, self.size)
-
-
-class Line:
-    def __init__(self, end_x1, end_y1, end_x2, end_y2):
-        self._pos_end_1 = Point(end_x1, end_y1)
-        self._pos_end_2 = Point(end_x2, end_y2)
-
-    def _translate(self, dx, dy):
-        self.set_pos_end_1(self._pos_end_1.x + dx, self._pos_end_1.y + dy)
-        self.set_pos_end_2(self._pos_end_2.x + dx, self._pos_end_2.y + dy)
-
-    def set_pos(self, x, y):
-        self.x = x
-        self.y = y
-        
-    def set_pos_m(self, xm, ym):
-        self.xm = xm
-        self.ym = ym
-        
-    def set_pos_2(self, x2, y2):
-        self.x2 = x2
-        self.y2 = y2
-
-    def set_size(self, width, height):
-        self.width = width
-        self.height = height
-
-    def set_pos_end_1(self, x, y): self._pos_end_1.update(x, y)
-
-    def set_pos_end_2(self, x, y): self._pos_end_2.update(x, y)
-
-    # Line properties
+    # Vector position properties
     @property
-    def pos_end_1(self): return self._pos_end_1.copy()
-    @pos_end_1.setter
-    def pos_end_1(self, value): self.set_pos_end_1(*value)
-
-    @property
-    def pos_end_2(self): return self._pos_end_2.copy()
-    @pos_end_2.setter
-    def pos_end_2(self, value): self.set_pos_end_2(*value)
-
-    # Rect properties
-    @property
-    def pos(self): return Point(self.x, self.y)
+    def pos(self): return Vector2(self.x, self.y)
     @pos.setter
     def pos(self, value): self.set_pos(*value)
 
     @property
-    def pos_m(self): return Point(self.xm, self.ym)
+    def pos_m(self): return Vector2(self.xm, self.ym)
     @pos_m.setter
     def pos_m(self, value): self.set_pos_m(*value)
 
     @property
-    def pos_2(self): return Point(self.x2, self.y2)
+    def pos_2(self): return Vector2(self.x2, self.y2)
     @pos_2.setter
     def pos_2(self, value): self.set_pos_2(*value)
 
+    # Vector size properties
     @property
-    def size(self): return Size(self.width, self.height)
+    def size(self): return Vector2(self.width, self.height)
     @size.setter
     def size(self, value): self.set_size(*value)
 
-    # Scalar position properties
-    @property
-    def x(self): return min(self._pos_end_1.x, self._pos_end_2.x)
-    @x.setter
-    def x(self, value): self._translate(value - self.x, 0)
+    def __iter__(self): return iter(self._bounds())
+
+    def __len__(self): return 4
+
+    def __getitem__(self, index): return self._bounds()[index]
+
+    def __contains__(self, point): return self.collide_point(point)
+
+    def __str__(self):
+        return f"<{type(self).__name__} pos={tuple(self.pos)} size={tuple(self.size)}>"
+
+
+class PointsShape(Shape):
+    def __init__(self, points):
+        self._points = tuple()
+        self.set_points(points)
+
+    def _bounds(self):
+        x_values = list(point.x for point in self._points)
+        y_values = list(point.y for point in self._points)
+        min_x, min_y = min(x_values), min(y_values)
+        max_x, max_y = max(x_values), max(y_values)
+        return min_x, min_y, max_x - min_x, max_y - min_y
+
+    def _translate(self, dx, dy):
+        for point in self._points:
+            point += (dx, dy)
+
+    def _resize(self, width, height):
+        x, y, old_width, old_height = self._bounds()
+        ratio_x = width / old_width if old_width else 1
+        ratio_y = height / old_height if old_height else 1
+
+        for point in self._points:
+            dx = ratio_x * (point.x - x)
+            dy = ratio_y * (point.y - y)
+            point.update(x + dx, y + dy)
+
+    def _set_points(self, points, min_points, max_points):
+        points = tuple(Vector2(*x_y) for x_y in points)
+
+        if not min_points <= len(points) <= max_points:
+            if max_points == min_points:
+                msg = f"{type(self).__name__} needs exactly {min_points} points"
+            elif max_points == inf:
+                msg = f"{type(self).__name__} needs at least {min_points} points"
+            else:
+                msg = f"{type(self).__name__} needs between {min_points} and {max_points} points"
+            raise ValueError(msg)
+
+        self._points = points
+
+    def set_points(self, points):
+        self._set_points(points, 1, inf)
+
+    def collide_point(self, point):
+        return collision.polygon_point(self.points, point)
+
+    def rotate_rad(self, angle, center=None):
+        center = Vector2(center) if center is not None else geometry.get_points_avg(self)
+        for point in self._points:
+            offset = (point - center).rotate_rad(-angle)
+            point.update(center + offset)
+
+    def rotate(self, angle, center=None):
+        self.rotate_rad(radians(angle), center)
 
     @property
-    def y(self): return min(self._pos_end_1.y, self._pos_end_2.y)
-    @y.setter
-    def y(self, value): self._translate(0, value - self.y)
+    def points(self): return tuple(point.copy() for point in self._points)
+    @points.setter
+    def points(self, value): self.set_points(value)
+
+
+class Rect(Shape):
+    def __init__(self, x, y, width, height):
+        self._pos = Vector2(x, y)
+        self._size = Vector2(width, height)
+
+    def _bounds(self): return self._pos.x, self._pos.y, self._size.x, self._size.y
+
+    def _translate(self, dx, dy): self._pos += (dx, dy)
+
+    def _resize(self, width, height): self._size.update(width, height)
+
+    def collide_point(self, point): return collision.rect_point(self, point)
+
+
+class Ellipse(Shape):
+    def __init__(self, xm, ym, radius_x, radius_y):
+        self._pos_m = Vector2(xm, ym)
+        self._radius = Vector2(radius_x, radius_y)
+
+    def _bounds(self):
+        return self._pos_m.x - self._radius.x, self._pos_m.y - self._radius.y, self._radius.x * 2, self._radius.y * 2
+
+    def _translate(self, dx, dy): self._pos_m += (dx, dy)
+
+    def _resize(self, width, height):
+        x, y = self.x, self.y
+        self._radius.update(width / 2, height / 2)
+        self.set_pos(x, y)
+
+    def collide_point(self, point): return collision.ellipse_point(self, point)
 
     @property
-    def xm(self): return (self.x + self.x2) / 2
-    @xm.setter
-    def xm(self, value): self._translate(value - self.xm, 0)
+    def radius_x(self): return self._radius.x
+    @radius_x.setter
+    def radius_x(self, value): self.set_size(value * 2, self.radius_y * 2)
 
     @property
-    def ym(self): return (self.y + self.y2) / 2
-    @ym.setter
-    def ym(self, value): self._translate(0, value - self.ym)
+    def radius_y(self): return self._radius.y
+    @radius_y.setter
+    def radius_y(self, value): self.set_size(self.radius_x * 2, value * 2)
+
+
+class Circle(Shape):
+    def __init__(self, xm, ym, radius):
+        self._pos_m = Vector2(xm, ym)
+        self._radius = radius
+
+    def _bounds(self):
+        return self._pos_m.x - self.radius, self._pos_m.y - self.radius, 2 * self.radius, 2 * self.radius
+
+    def _translate(self, dx, dy): self._pos_m += (dx, dy)
+
+    def _resize(self, width, height):
+        x, y = self.x, self.y
+        self._radius = min(width, height) / 2
+        self.set_pos(x, y)
+
+    def collide_point(self, point): return collision.circle_point(self, point)
 
     @property
-    def x2(self): return max(self._pos_end_1.x, self._pos_end_2.x)
-    @x2.setter
-    def x2(self, value): self._translate(value - self.x2, 0)
+    def radius(self): return self._radius
+    @radius.setter
+    def radius(self, value): self.set_size(2 * value, 2 * value)
+
+    @Shape.width.setter
+    def width(self, value): self.radius = value
+
+    @Shape.height.setter
+    def height(self, value): self.radius = value
+
+
+class Line(PointsShape):
+    def __init__(self, x1, y1, x2, y2):
+        super().__init__([(x1, y1), (x2, y2)])
+
+    def _resize(self, width, height):
+        point_1, point_2 = self._points
+
+        sign_x = 1 if point_2.x >= point_1.x else -1
+        sign_y = 1 if point_2.y >= point_1.y else -1
+        dx = sign_x * width
+        dy = sign_y * height
+
+        x, y = self.x, self.y
+        point_2.update(point_1.x + dx, point_1.y + dy)
+        self.set_pos(x, y)
 
     @property
-    def y2(self): return max(self._pos_end_1.y, self._pos_end_2.y)
-    @y2.setter
-    def y2(self, value): self._translate(0, value - self.y2)
-
-    # Scalar size properties
-    @property
-    def width(self): return self.x2 - self.x
-    @width.setter
-    def width(self, value):
-        if self._pos_end_2.x >= self._pos_end_1.x:
-            self.set_pos_end_2(self.x + value, self._pos_end_2.y)
-        else:
-            self.set_pos_end_1(self.x + value, self._pos_end_1.y)
+    def pos_end_1(self): return self._points[0].copy()
+    @pos_end_1.setter
+    def pos_end_1(self, value): self._points[0].update(*value)
 
     @property
-    def height(self): return self.y2 - self.y
-    @height.setter
-    def height(self, value):
-        if self._pos_end_2.y >= self._pos_end_1.y:
-            self.set_pos_end_2(self._pos_end_2.x, self.y + value)
-        else:
-            self.set_pos_end_1(self._pos_end_1.x, self.y + value)
+    def pos_end_2(self): return self._points[1].copy()
+    @pos_end_2.setter
+    def pos_end_2(self, value): self._points[1].update(*value)
 
     @property
-    def length(self):
-        return self._pos_end_1.distance_to(self._pos_end_2)
+    def length(self): return self._points[0].distance_to(self._points[1])
     @length.setter
     def length(self, value):
-        offset = self._pos_end_2 - self._pos_end_1
+        point_1, point_2 = self._points
+
+        offset = point_2 - point_1
         if offset.length() == 0: offset = Vector2(1, 0)
         offset.scale_to_length(value)
-        self.pos_end_2 = self._pos_end_1 + offset
+        point_2.update(point_1 + offset)
 
-    # Scalar orientation properties
     @property
-    def angle_rad(self): return self._pos_end_1.angle_rad_to(self._pos_end_2)
+    def angle_rad(self): return (self._points[1] - self._points[0]).angle_rad()
     @angle_rad.setter
     def angle_rad(self, value):
+        point_1, point_2 = self._points
+
         offset = Vector2(self.length, 0).rotate_rad(-value)
-        self.pos_end_2 = self._pos_end_1 + offset
+        point_2.update(point_1 + offset)
 
     @property
     def angle(self): return degrees(self.angle_rad)
     @angle.setter
     def angle(self, value): self.angle_rad = radians(value)
 
-    def __iter__(self):
-        yield self.x
-        yield self.y
-        yield self.width
-        yield self.height
-
-    def __len__(self):
-        return 4
-
-    def __getitem__(self, index):
-        return tuple(self)[index]
-
-    def __str__(self):
-        return represent("pos_end_1 pos_end_2", self.pos_end_1, self.pos_end_2)
+    def set_points(self, points):
+        self._set_points(points, 2, 2)
 
     @classmethod
     def from_angle_rad(cls, x, y, length, angle_rad):
@@ -302,201 +312,31 @@ class Line:
 
     @classmethod
     def from_size(cls, x, y, width, height):
-        line = cls(x, y, 0, 0)
-        line.set_size(width, height)
-        return line
+        return cls(x, y, x + width, y + height)
 
 
-class Circle:
-    def __init__(self, xm, ym, radius):
-        self._pos_m = Point(xm, ym)
-        self._radius = radius
-
-    def set_pos(self, x, y):
-        self.x = x
-        self.y = y
-        
-    def set_pos_m(self, xm, ym): self._pos_m.update(xm, ym)
-    
-    def set_pos_2(self, x2, y2):
-        self.x2 = x2
-        self.y2 = y2
-
-    def set_size(self, width, height): self.set_radius(min(width, height) / 2)
-
-    def set_radius(self, radius): self._radius = radius
-
-    # Circle properties
-    @property
-    def radius(self): return self._radius
-    @radius.setter
-    def radius(self, value): self.set_radius(value)
-
-    # Rect properties
-    @property
-    def pos(self): return Point(self.x, self.y)
-    @pos.setter
-    def pos(self, value): self.set_pos(*value)
-
-    @property
-    def pos_m(self): return self._pos_m.copy()
-    @pos_m.setter
-    def pos_m(self, value): self.set_pos_m(*value)
-
-    @property
-    def pos_2(self): return Point(self.x2, self.y2)
-    @pos_2.setter
-    def pos_2(self, value): self.set_pos_2(*value)
-
-    @property
-    def size(self): return Size(self.width, self.height)
-    @size.setter
-    def size(self, value): self.set_size(*value)
-
-    # Scalar position properties
-    @property
-    def x(self): return self.xm - self.radius
-    @x.setter
-    def x(self, value): self.xm = value + self.radius
-
-    @property
-    def y(self): return self.ym - self.radius
-    @y.setter
-    def y(self, value): self.ym = value + self.radius
-
-    @property
-    def xm(self): return self._pos_m.x
-    @xm.setter
-    def xm(self, value): self.set_pos_m(value, self.ym)
-    
-    @property
-    def ym(self): return self._pos_m.y
-    @ym.setter
-    def ym(self, value): self.set_pos_m(self.xm, value)
-    
-    @property
-    def x2(self): return self.xm + self.radius
-    @x2.setter
-    def x2(self, value): self.xm = value - self.radius
-    
-    @property
-    def y2(self): return self.ym + self.radius
-    @y2.setter
-    def y2(self, value): self.ym = value - self.radius
-
-    # Scalar size properties
-    @property
-    def width(self): return self.radius * 2
-    @width.setter
-    def width(self, value): self.set_radius(value / 2)
-
-    @property
-    def height(self): return self.radius * 2
-    @height.setter
-    def height(self, value): self.set_radius(value / 2)
-
-    def collide_point(self, point): return collision.circle_point(self, point)
-    
-    def __iter__(self):
-        yield self.xm
-        yield self.ym
-        yield self.radius
-        
-    def __len__(self):
-        return 3
-    
-    def __getitem__(self, index):
-        return tuple(self)[index]
-    
-    def __str__(self):
-        return represent("pos_m radius", self.pos_m, self.radius)
-
-
-class Ellipse(Rect):
-    def collide_point(self, point): pass
-
-    # Ellipse properties
-    @property
-    def radius_x(self): return self.width / 2
-    @radius_x.setter
-    def radius_x(self, value): self.width = 2 * value
-
-    @property
-    def radius_y(self): return self.height / 2
-    @radius_y.setter
-    def radius_y(self, value): self.height = 2 * value
-
-
-class Polygon(Rect):
+class Polygon(PointsShape):
     def __init__(self, points):
-        super().__init__(0, 0, 0, 0)
-        self._points = tuple()
-        self.set_points(points)
+        self._rect = (0, 0, 0, 0)
+        super().__init__(points)
+
+    def _update_bounds(self):
+        self._rect = super()._bounds()
+
+    def _bounds(self): return self._rect
 
     def _translate(self, dx, dy):
-        for point in self._points:
-            point.update(point.x + dx, point.y + dy)
+        super()._translate(dx, dy)
+        self._update_bounds()
 
-    def _update_pos(self):
-        x = min(point.x for point in self._points)
-        y = min(point.y for point in self._points)
-        self._pos.update(x, y)
-
-    def _update_size(self):
-        width = max(point.x for point in self._points) - self.x
-        height = max(point.y for point in self._points) - self.y
-        self._size.update(width, height)
-
-    def _update(self):
-        self._update_pos()
-        self._update_size()
-
-    def set_pos(self, x, y):
-        self._translate(x - self.x, y - self.y)
-        self._update_pos()
-
-    def set_size(self, width, height):
-        ratio_x = width / self.width if self.width else 1
-        ratio_y = height / self.height if self.height else 1
-        for point in self._points:
-            dx = ratio_x * (point.x - self.x)
-            dy = ratio_y * (point.y - self.y)
-            point.update(self.x + dx, self.y + dy)
-        self._update()
-
-    def set_points(self, points):
-        points = tuple(Point(*x_y) for x_y in points)
-        if len(points) < 3:
-            raise ValueError("A polygon needs at least 3 points")
-        self._points = points
-        self._update()
-
-    # Polygon properties
-    @property
-    def points(self): return tuple(Point(*x_y) for x_y in self._points)
-    @points.setter
-    def points(self, value): self.set_points(value)
-
-    def collide_point(self, point): pass
+    def _resize(self, width, height):
+        super()._resize(width, height)
+        self._update_bounds()
 
     def rotate_rad(self, angle, center=None):
-        center = Vector2(center) if center is not None else geometry.get_points_avg(self)
-        for point in self._points:
-            offset = (point - center).rotate_rad(-angle)
-            point.update(center + offset)
-        self._update()
+        super().rotate_rad(angle, center)
+        self._update_bounds()
 
-    def rotate(self, angle, center=None):
-        self.rotate_rad(radians(angle), center)
-
-    def __iter__(self): return (point.copy() for point in self._points)
-
-    def __len__(self): return len(self._points)
-
-    def __getitem__(self, index):
-        if isinstance(index, slice):
-            return tuple(point.copy() for point in self._points[index])
-        return self._points[index].copy()
-
-    def __str__(self):
-        return "<{}>".format(", ".join(str(point) for point in self.points))
+    def set_points(self, points):
+        self._set_points(points, 3, inf)
+        self._update_bounds()

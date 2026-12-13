@@ -72,23 +72,25 @@ class Anchor(Default):
         self.anchor = fraction if anchor is None else anchor
 
     def align_x(self, total, start=0):
-        self.shape.set_x(start + self.fraction * total - self.anchor * self.shape.width + self.offset)
+        self.shape.x = start + self.fraction * total - self.anchor * self.shape.width + self.offset
 
     def align_y(self, total, start=0):
-        self.shape.set_y(start + self.fraction * total - self.anchor * self.shape.height + self.offset)
+        self.shape.y = start + self.fraction * total - self.anchor * self.shape.height + self.offset
 
     def update_alignment_x(self, d_width):
-        if self.anchor: self.shape.move_x(-self.anchor * d_width)
+        if self.anchor:
+            self.shape.x -= self.anchor * d_width
 
     def update_alignment_y(self, d_height):
-        if self.anchor: self.shape.move_y(-self.anchor * d_height)
+        if self.anchor:
+            self.shape.y -=self.anchor * d_height
 
     def set_offset_x(self, offset):
-        self.shape.move_x(offset - self.offset)
+        self.shape.x += offset - self.offset
         self.offset = offset
 
     def set_offset_y(self, offset):
-        self.shape.move_y(offset - self.offset)
+        self.shape.y += offset - self.offset
         self.offset = offset
 
 
@@ -141,38 +143,38 @@ class Fill(Default):
         self.offset_2 = offset_2
 
     def align_x(self, total, start=0):
-        self.shape.set_x(start + self.offset_1)
-        self.shape.set_width(total - self.offset_1 + self.offset_2)
+        self.shape.x = start + self.offset_1
+        self.shape.width = total - self.offset_1 + self.offset_2
 
     def align_y(self, total, start=0):
-        self.shape.set_y(start + self.offset_1)
-        self.shape.set_height(total - self.offset_1 + self.offset_2)
+        self.shape.y = start + self.offset_1
+        self.shape.height = total - self.offset_1 + self.offset_2
 
     def set_offset_1_x(self, offset):
         """Move the left edge; the right edge stays in place."""
         d = offset - self.offset_1
         self.offset_1 = offset
-        self.shape.move_x(d)
-        self.shape.move_width(-d)
+        self.shape.x += d
+        self.shape.width -= d
 
     def set_offset_1_y(self, offset):
         """Move the top edge; the bottom edge stays in place."""
         d = offset - self.offset_1
         self.offset_1 = offset
-        self.shape.move_y(d)
-        self.shape.move_height(-d)
+        self.shape.y += d
+        self.shape.height -= d
 
     def set_offset_2_x(self, offset):
         """Move the right edge; the left edge stays in place."""
         d = offset - self.offset_2
         self.offset_2 = offset
-        self.shape.move_width(d)
+        self.shape.width += d
 
     def set_offset_2_y(self, offset):
         """Move the bottom edge; the top edge stays in place."""
         d = offset - self.offset_2
         self.offset_2 = offset
-        self.shape.move_height(d)
+        self.shape.height += d
 
 
 FROM_ALIGN = {
