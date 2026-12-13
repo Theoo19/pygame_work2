@@ -86,7 +86,7 @@ class Application:
                 self.keyboard.update()
                 self.events.update(*pg_event.get())
 
-                self.scene.update()
+                self.scene.tick()
                 self.scene.draw(self.display.surface)
 
                 self.display.flip()

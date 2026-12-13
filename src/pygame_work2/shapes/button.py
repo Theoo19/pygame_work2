@@ -107,7 +107,7 @@ class AbstractButton:
         self._update_state()
         return self.state_change != ButtonState.NONE
 
-    def update(self, application):
+    def tick(self, application):
         """Code behavior of the shapes during the loop of the application."""
         return self.mouse_states(application.mouse)
 

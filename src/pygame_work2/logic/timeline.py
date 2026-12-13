@@ -5,7 +5,7 @@ class TimeLine:
     def __init__(self, *events):
         self.__events = list(*events)  # Currently TimeLine will only support CountDown objects
 
-    def update(self):
+    def tick(self):
         for event in self.__events:
             event.tick()
         self.__events = list(event for event in self.__events if event.get_active())

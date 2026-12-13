@@ -191,7 +191,7 @@ class Slider(SurfaceGroup, AbstractSlider):
         self.circle.set_x(self.line.x + self.line.width * percentage - 10)
         self._update_display_number()
 
-    def update(self, application):
+    def tick(self, application):
         """Code behavior of the slider during the loop of the application."""
         self.value_change = False
         update = self.mouse_states()
@@ -406,7 +406,7 @@ class AbstractWritingBox:
                 self.content = self.content[:-1]
         self.set_content(self.content)
 
-    def update(self, application):
+    def tick(self, application):
         """Code behavior of the writing-box during the loop of the application."""
         if application.keyboard.last_key is not None and self.enabled:
             self.update_content(application.keyboard)
@@ -468,6 +468,6 @@ class WritingBox(SurfaceGroup, AbstractWritingBox):
         self._update_shape_alignment()
         self._update_draw()
 
-    def update(self, application):
+    def tick(self, application):
         """Code behavior of the writing-box during the loop of the application."""
-        return AbstractWritingBox.update(self, application)
+        return AbstractWritingBox.tick(self, application)

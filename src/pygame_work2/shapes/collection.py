@@ -61,13 +61,13 @@ class Group:
         for shape in self.shapes:
             shape.draw(surface)
 
-    def update(self, application):
+    def tick(self, application):
         """Code behavior of the shapes during the loop of the application.
 
-        Group will have no own explicit update, but if any of it's shapes do, it will be executed.
+        Group will have no own explicit tick, but if any of it's shapes do, it will be executed.
         """
         for shape in reversed(self.shapes):
-            shape.update(application)
+            shape.tick(application)
 
     def set_shapes(self, shapes):
         """Set shape list to a new given shape list.
@@ -476,17 +476,17 @@ class SurfaceGroup(SurfaceRect, DynamicGroup):
         self._update_size()
         self._update_shape_alignment()
 
-    def update(self, application):
+    def tick(self, application):
         """Code behavior of the shapes during the loop of the application.
 
-        Group will have no own explicit update, but if any of it's shapes do, it will be executed. If
-        update() returns True, surface will be updated accordingly.
+        Group will have no own explicit tick, but if any of it's shapes do, it will be executed. If
+        tick() returns True, surface will be updated accordingly.
         """
         # TODO: Does this make sense? This doesn't catch all updates, and shapes e.g. buttons, interactables shouldn't
         #       be in a Group class altogether, they should be in a DynamicGroup.
         update = False
         for shape in self.shapes:
-            if shape.update(application) and not update:
+            if shape.tick(application) and not update:
                 update = True
         if update:
             self._update_draw()

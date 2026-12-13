@@ -22,9 +22,9 @@ class Scene:
     def on_exit(self):
         self.running = False
 
-    def update(self):
-        self.timeline.update()
-        for shape in self.shapes: shape.update(self.application)
+    def tick(self):
+        self.timeline.tick()
+        for shape in self.shapes: shape.tick(self.application)
 
     def draw(self, surface):
         surface.fill(self.background_color)

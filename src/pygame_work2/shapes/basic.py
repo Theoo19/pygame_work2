@@ -6,6 +6,7 @@ from ..mathematics import collision, geometry
 from ..mathematics.shapes import Rect, Line, Circle, Ellipse, Polygon
 
 __all__ = [
+    "Entity",
     "SurfaceRect",
     "FilledRect",
     "FilledLine",
@@ -18,6 +19,31 @@ __all__ = [
     "LinePolygon",
     "Text",
 ]
+
+
+class Entity:
+    """Framework hooks for anything a Scene or Group can hold.
+
+    Put Entity last in the bases (e.g. class FilledRect(Rect, Entity)), so real draw and tick methods from other
+    parents take precedence over these defaults. It has no __init__ and no instance layout, so it combines safely
+    with Surface and Vector2.
+    """
+    __slots__ = ()
+
+    def tick(self, application):
+        """Code behavior during one tick of the application loop.
+
+        :return: True if something changed that needs redrawing, else False
+        :rtype: bool
+        """
+        return False
+
+    def draw(self, surface):
+        """Draw self to a given surface.
+
+        :type surface: _Surface
+        """
+        pass
 
 
 class SurfaceRect(Surface, Rect):
