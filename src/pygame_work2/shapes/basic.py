@@ -1,9 +1,9 @@
-from pygame import draw, transform, Surface, Color, SRCALPHA, image
+from pygame import draw, transform, Surface, Color, SRCALPHA, image, Vector2
 
 from ..logic.constants import Default, TextStyle
 from ..logic.common import represent, load_font
-from ..mathematics import collision, geometry
-from ..mathematics.shapes import Rect, Line, Circle, Ellipse, Polygon
+from ..mathematics import collide, geometry
+from ..mathematics.geometry import Rect, Line, Circle, Ellipse, Polygon
 
 __all__ = [
     "Entity",
@@ -64,6 +64,7 @@ class SurfaceRect(Surface, Rect):
         """Re-initiate Surface to update width and height"""
         Surface.__init__(self, (self.width, self.height), SRCALPHA)
 
+    # TODO fix this all with the new Rect hooks
     def _update_surface(self):
         """Copy self, re-initiate Surface to update width and height, then blit copied self on new self"""
         surface = self.copy()
@@ -79,57 +80,6 @@ class SurfaceRect(Surface, Rect):
         self.set_size(surface.get_width(), surface.get_height())
         self.fill(Color(0, 0, 0, 0))
         self.blit(surface, (0, 0))
-
-    def move_width(self, d_width):
-        """Move width a given amount d_width.
-
-        :type d_width: float
-        """
-        Rect.move_width(self, d_width)
-        self._update_surface()
-
-    def move_height(self, d_height):
-        """Move height a given amount d_height.
-
-        :type d_height: float
-        """
-        Rect.move_height(self, d_height)
-        self._update_surface()
-
-    def move_size(self, d_width, d_height):
-        """Move width and height given amounts d_width and d_height.
-
-        :type d_width: float
-        :type d_height: float
-        """
-        Rect.move_size(self, d_width, d_height)
-        self._update_surface()
-
-    def set_width(self, width):
-        """Set width to a given value.
-
-        :type width: float
-        """
-        Rect.set_width(self, width)
-        self._update_surface()
-
-    def set_height(self, height):
-        """Set height to a given value.
-
-        :type height: float
-        """
-        Rect.set_height(self, height)
-        self._update_surface()
-
-    def set_size(self, width, height):
-        """Set width and height to given values.
-
-        :type width: float
-        :type height: float
-        """
-        Rect.set_width(self, width)
-        Rect.set_height(self, height)
-        self._update_surface()
 
     def chop(self, x, y, width, height):
         """Reset self to part of its own surface"""
@@ -200,7 +150,7 @@ class SurfaceRect(Surface, Rect):
         :type point: Point
         :rtype: bool
         """
-        return collision.surface_point(self, point)
+        return collide.point_surface(self, point)
 
     @staticmethod
     def from_surface(x, y, surface):
@@ -242,7 +192,7 @@ class FilledRect(Rect):
         :param color: RGB color
         :type color: _Color or (int, int, int)
         """
-        Rect.__init__(self, x, y, width, height)
+        super().__init__(x, y, width, height)
         self.color = color
 
     def draw(self, surface):
@@ -250,71 +200,36 @@ class FilledRect(Rect):
 
         :type surface: _Surface
         """
-        draw.rect(surface, self.color, ((self.x, self.y), (self.width, self.height)))
+        draw.rect(surface, self.color, self.rect)
 
 
 class FilledLine(Line):
-    def __init__(self, x, y, width, height, thickness, color):
-        """Initiate Line  object, inheriting from Box class.
+    def __init__(self, x1, y1, x2, y2, color, linewidth):
 
-        :type x: float
-        :type y: float
-        :type width: float
-        :type height: float
-        :type thickness: int
-        :param color: RGB color
-        :type color: _Color or (int, int, int)
-        """
-        Line.__init__(self, x, y, width, height)
-        self.thickness = thickness
+        super().__init__(x1, y1, x2, y2)
         self.color = color
+        self.linewidth = linewidth
 
     def draw(self, surface):
         """Draw Line to a given surface
 
         :type surface: _Surface
         """
-        draw.line(surface, self.color, (self.x, self.y), (self.x2, self.y2), self.thickness)
+        draw.line(surface, self.color, self.pos_end_1, self.pos_end_2, self.linewidth)
 
-    def __repr__(self):
-        """Return repr(self)."""
-        return represent("x y x2 y2 thickness", self.x, self.y, self.x2, self.y2, self.thickness)
+    @classmethod
+    def from_angle(cls, x, y, length, angle, color, linewidth):
+        x2, y2 = Vector2.from_polar((length, angle))
+        return cls(x, y, x2, y2, color, linewidth)
 
-    @staticmethod
-    def from_angle(x, y, length, angle, thickness, color):
-        """Create Line from given length and angle.
-
-        :type x: float
-        :type y: float
-        :type length: float
-        :type angle: float
-        :type thickness: int
-        :param color: RGB color
-        :type color: _Color or (int, int, int)
-        :rtype: Line
-        """
-        width, height = geometry.get_dimensions(angle, length)
-        return FilledLine(x, y, width, height, thickness, color)
-
-    @staticmethod
-    def from_points(x, y, x2, y2, thickness, color):
-        """Create Line from given secondary point.
-
-        :type x: float
-        :type y: float
-        :type x2: float
-        :type y2: float
-        :type thickness: int
-        :param color: RGB color
-        :type color: _Color or (int, int, int)
-        :rtype: Line
-        """
-        return FilledLine(x, y, x2 - x, y2 - y, thickness, color)
+    @classmethod
+    def from_size(cls, x, y, width, height, color, linewidth):
+        return cls(x, y, x + width, y + height, color, linewidth)
 
 
 class FilledCircle(Circle):
-    def __init__(self, x, y, radius, color):
-        Circle.__init__(self, x, y, radius)
+    def __init__(self, xm, ym, radius, color):
+        super().__init__(xm, ym, radius)
         self.color = color
 
     def draw(self, surface):
@@ -322,12 +237,12 @@ class FilledCircle(Circle):
 
         :type surface: _Surface
         """
-        draw.circle(surface, self.color, self.get_middle_pos(), int(self.radius))
+        draw.circle(surface, self.color, self.pos_m, self.radius)
 
 
 class FilledEllipse(Ellipse):
-    def __init__(self, x, y, width, height, color):
-        Ellipse.__init__(self, x, y, width, height)
+    def __init__(self, xm, ym, radius_x, radius_y, color):
+        Ellipse.__init__(self, xm, ym, radius_x, radius_y)
         self.color = color
 
     def draw(self, surface):
@@ -335,13 +250,13 @@ class FilledEllipse(Ellipse):
 
         :type surface: _Surface
         """
-        draw.ellipse(surface, self.color, ((self.x, self.y), (self.width, self.height)))
+        draw.ellipse(surface, self.color, self.rect)
 
 
 class FilledPolygon(Polygon):
     """A class to represent a polygon with color in two-dimensional space."""
 
-    def __init__(self, x, y, points, color):
+    def __init__(self, points, color):
         """Initiate Polygon object, inheriting from PointsRect class.
 
         :type x: float
@@ -350,7 +265,7 @@ class FilledPolygon(Polygon):
         :param color: RGB color
         :type color: _Color or (int, int, int)
         """
-        Polygon.__init__(self, x, y, 0, 0, points)
+        super().__init__(points)
         self.color = color
 
     def draw(self, surface):
@@ -358,14 +273,13 @@ class FilledPolygon(Polygon):
 
         :type surface: _Surface
         """
-        if len(self.points) > 0:
-            draw.polygon(surface, self.color, self.points)
+        draw.polygon(surface, self.color, self.points)
 
 
 class LineRect(FilledRect):
     """A class to represent a lined rectangle with color and thickness in two-dimensional space."""
 
-    def __init__(self, x, y, width, height, color, thickness):
+    def __init__(self, x, y, width, height, color, linewidth):
         """Initiate LineRect object, inheriting from Rectangle class.
 
         :type x: float
@@ -376,28 +290,24 @@ class LineRect(FilledRect):
         :type color: _Color or (int, int, int)
         :type thickness: int
         """
-        FilledRect.__init__(self, x, y, width, height, color)
-        self.thickness = thickness
+        super().__init__(x, y, width, height, color)
+        self.linewidth = linewidth
 
     def draw(self, surface):
         """Draw LineRect to a given surface.
 
         :type surface: _Surface
         """
-        draw.rect(surface, self.color, ((self.x, self.y), (self.width, self.thickness)))
-        draw.rect(surface, self.color, ((self.x, self.y2 - self.thickness), (self.width, self.thickness)))
-        draw.rect(surface, self.color, ((self.x, self.y), (self.thickness, self.height)))
-        draw.rect(surface, self.color, ((self.x2 - self.thickness, self.y), (self.thickness, self.height)))
-
-    def __repr__(self):
-        """Return repr(self)."""
-        return represent("x y width height thickness", self.x, self.y, self.width, self.height, self.thickness)
+        draw.rect(surface, self.color, ((self.x, self.y), (self.width, self.linewidth)))
+        draw.rect(surface, self.color, ((self.x, self.y2 - self.linewidth), (self.width, self.linewidth)))
+        draw.rect(surface, self.color, ((self.x, self.y), (self.linewidth, self.height)))
+        draw.rect(surface, self.color, ((self.x2 - self.linewidth, self.y), (self.linewidth, self.height)))
 
 
 class LineCircle(FilledCircle):
     """A class to represent a lined circle with color and thickness in two-dimensional space."""
 
-    def __init__(self, x, y, radius, color, thickness):
+    def __init__(self, xm, ym, radius, color, linewidth):
         """Initiate LineCircle object, inheriting from Circle class.
 
         :type x: float
@@ -407,25 +317,21 @@ class LineCircle(FilledCircle):
         :type color: _Color or (int, int, int)
         :type thickness: int
         """
-        FilledCircle.__init__(self, x, y, radius, color)
-        self.thickness = thickness
+        super().__init__(xm, ym, radius, color)
+        self.linewidth = linewidth
 
     def draw(self, surface):
         """Draw LineCircle to a given surface.
 
         :type surface: _Surface
         """
-        draw.circle(surface, self.color, (self.xm, self.ym), self.radius, self.thickness)
-
-    def __repr__(self):
-        """Return repr(self)."""
-        return represent("x y radius thickness", self.x, self.y, self.radius, self.thickness)
+        draw.circle(surface, self.color, self.pos_m, self.radius, self.linewidth)
 
 
 class LineEllipse(FilledEllipse):
     """A class to represent a lined ellipse with color and thickness in two-dimensional space."""
 
-    def __init__(self, x, y, width, height, color, thickness):
+    def __init__(self, xm, ym, radius_x, radius_y, color, linewidth):
         """Initiate LineEllipse object, inheriting from Ellipse class.
 
         :type x: float
@@ -434,27 +340,23 @@ class LineEllipse(FilledEllipse):
         :type height: float
         :param color: RGB color
         :type color: _Color or (int, int, int)
-        :type thickness: int
+        :type linewidth: int
         """
-        FilledEllipse.__init__(self, x, y, width, height, color)
-        self.thickness = thickness
+        super().__init__(xm, ym, radius_x, radius_y, color)
+        self.linewidth = linewidth
 
     def draw(self, surface):
         """Draw LineEllipse to a given surface.
 
         :type surface: _Surface
         """
-        draw.ellipse(surface, self.color, ((self.x, self.y), (self.width, self.height)), self.thickness)
-
-    def __repr__(self):
-        """Return repr(self)."""
-        return represent("x y width height thickness", self.x, self.y, self.width, self.height, self.thickness)
+        draw.ellipse(surface, self.color, self.rect, self.linewidth)
 
 
 class LinePolygon(FilledPolygon):
     """A class to represent a lined polygon with color and thickness in two-dimensional space."""
 
-    def __init__(self, x, y, points, color, thickness):
+    def __init__(self, points, color, linewidth):
         """Initiate LinePolygon object, inheriting from FilledPolygon class.
 
         :type x: float
@@ -462,22 +364,17 @@ class LinePolygon(FilledPolygon):
         :type points: list of Point or tuple of Point or list of (float, float) or tuple of (float, float)
         :param color: RGB color
         :type color: _Color or (int, int, int)
-        :type thickness: int
+        :type linewidth: int
         """
-        FilledPolygon.__init__(self, x, y, points, color)
-        self.thickness = thickness
+        super().__init__(points, color)
+        self.linewidth = linewidth
 
     def draw(self, surface):
         """Draw LinePolygon to a given surface.
 
         :type surface: _Surface
         """
-        draw.polygon(surface, self.color, self.points, self.thickness)
-
-    def __repr__(self):
-        """Return repr(self)."""
-        return represent("x y width height thickness points_amount", self.x, self.y, self.width, self.height,
-                         self.thickness, len(self))
+        draw.polygon(surface, self.color, self.points, self.linewidth)
 
 
 class _TextObject(Surface):

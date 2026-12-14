@@ -1,7 +1,7 @@
 from pygame import Vector2
 from copy import deepcopy
 
-from ..logic.common import clamp
+from ..mathematics.general import clamp
 from ..logic.timing import CountUp
 from ..mathematics.calculus import LinearChange
 
@@ -45,8 +45,8 @@ class Move(AbstractEffect):
             y = self.original.y + self.motion_y.s(self._counter)
             self.shape.set_pos(x, y)
         else:
-            dx = self.motion_x.v(self._counter)
-            dy = self.motion_y.v(self._counter)
+            dx = self.motion_x.step(self._counter)
+            dy = self.motion_y.step(self._counter)
             self.shape.move(dx, dy)
 
     def fixed_end_func(self):
@@ -71,8 +71,8 @@ class Resize(AbstractEffect):
             height = self.original[1] + self.resize_height.s(self._counter)
             self.shape.set_size(width, height)
         else:
-            d_width = self.resize_width.v(self._counter)
-            d_height = self.resize_height.v(self._counter)
+            d_width = self.resize_width.step(self._counter)
+            d_height = self.resize_height.step(self._counter)
             self.shape.move_size(d_width, d_height)
 
     def fixed_end_func(self):
@@ -98,9 +98,9 @@ class ColorTransition(AbstractEffect):
             g = self.original.g + self.change_g.s(self._counter)
             b = self.original.b + self.change_b.s(self._counter)
         else:
-            r = self.shape.color.r + self.change_r.v(self._counter)
-            g = self.shape.color.g + self.change_g.v(self._counter)
-            b = self.shape.color.b + self.change_b.v(self._counter)
+            r = self.shape.color.r + self.change_r.step(self._counter)
+            g = self.shape.color.g + self.change_g.step(self._counter)
+            b = self.shape.color.b + self.change_b.step(self._counter)
         self.shape.color.r = int(clamp(r, 0, 255))
         self.shape.color.g = int(clamp(g, 0, 255))
         self.shape.color.b = int(clamp(b, 0, 255))
@@ -123,7 +123,7 @@ class Rotate(AbstractEffect):
             self.shape.set_points(self.original)
             radians = self.radians_motion.s(self._counter)
         else:
-            radians = self.radians_motion.v(self._counter)
+            radians = self.radians_motion.step(self._counter)
         self.shape.rotate(radians)
 
     def fixed_end_func(self):

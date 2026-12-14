@@ -1,3 +1,3 @@
-from . import calculus, collision, geometry, intersect, measure, points, shapes
+from . import calculus, collide, general, geometry, intersect, measure, points
 
-__all__ = ["calculus", "collision", "geometry", "intersect", "measure", "points", "shapes"]
+__all__ = ["calculus", "collide", "general", "geometry", "intersect", "measure", "points"]

@@ -2,7 +2,7 @@ from pygame import Color, K_BACKSPACE
 from math import inf
 
 from ..logic.constants import CharacterType
-from ..logic.common import clamp
+from ..mathematics.general import clamp
 from ..logic.loaders import FunctionLoader
 from ..application import Application
 from .basic import FilledRect, Text, LineRect, FilledLine

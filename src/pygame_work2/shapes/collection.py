@@ -1,6 +1,6 @@
 from pygame import Color
 
-from ..mathematics.shapes import Rect
+from ..mathematics.geometry import Rect
 from ..logic.common import represent
 from .basic import SurfaceRect
 

@@ -1,4 +1,4 @@
-from ..logic.common import clamp
+from ..mathematics.general import clamp
 from .basic import FilledRect
 
 __all__ = ["ProgressBar"]

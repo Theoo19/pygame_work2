@@ -2,7 +2,7 @@ from pygame import display, RESIZABLE, FULLSCREEN, NOFRAME, SRCALPHA, Surface, C
 from pygame.image import load
 from math import inf
 
-from ..logic.common import clamp
+from ..mathematics.general import clamp
 
 __all__ = ["Display"]
 

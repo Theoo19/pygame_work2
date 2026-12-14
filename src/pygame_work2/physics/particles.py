@@ -1,13 +1,12 @@
-from pygame import Color, draw
+from pygame import Color, draw, Vector2
 
-from pygame_work2.mathematics.shapes import Point
 
 __all__ = ["Particle"]
 
 
-class Particle(Point):
+class Particle(Vector2):
     def __init__(self, x, y, dx=0, dy=0, ax=0, ay=0, color=Color(0, 0, 0), size=5):
-        Point.__init__(self, x, y)
+        super().__init__(self, x, y)
         self.dx = dx
         self.dy = dy
         self.ax = ax

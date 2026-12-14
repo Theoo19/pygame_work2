@@ -89,6 +89,9 @@ class Mouse(InputDevice, Vector2):
         self.right = self.buttons[MouseButton.RIGHT]
         self.middle = self.buttons[MouseButton.MIDDLE]
 
+        self.scroll_up = self.buttons[MouseButton.SCROLL_UP]
+        self.scroll_down = self.buttons[MouseButton.SCROLL_DOWN]
+
         self.moving = False
         self.visible = True
 

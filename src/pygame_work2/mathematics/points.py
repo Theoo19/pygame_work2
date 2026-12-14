@@ -13,6 +13,34 @@ __all__ = [
 ]
 
 
+def rect_points(point_1, point_2):
+    point = point_2 - point_1
+
+    point_list = list()
+    width = int(abs(point.x))
+    height = int(abs(point.y))
+    for x in range(width):
+        for y in range(height):
+            point_list.append((x + point_1.x, y + point_1.y))
+    return point_list
+
+
+def line_points(point_1, point_2):
+    point_list = list()
+    point = point_2 - point_1
+
+    x = point_1.x
+    y = point_1.y
+    dx = point.x / point.length()
+    dy = point.y / point.length()
+
+    for i in range(int(point.length())):
+        point_list.append((int(x), int(y)))
+        x += dx
+        y += dy
+    return point_list
+
+
 def rhombus(width, height):
     """Create rhombus shaped point tuple.
 

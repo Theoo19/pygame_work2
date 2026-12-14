@@ -4,12 +4,7 @@ from pygame.image import load
 
 from .loaders import Fonts
 
-__all__ = ["clamp", "represent", "load_font", "frames_from_image"]
-
-
-def clamp(value, min_value, max_value):
-    """Clamp value between min_value and max_value"""
-    return min(max_value, max(min_value, value))
+__all__ = ["represent", "load_font", "frames_from_image"]
 
 
 def represent(value_string, *values):

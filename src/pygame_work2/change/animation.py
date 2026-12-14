@@ -1,7 +1,7 @@
 from pygame.image import load
 from math import inf
 
-from ..mathematics.shapes import Rect
+from ..mathematics.geometry import Rect
 from ..logic.timing import ResetTimer
 from ..logic.common import frames_from_image
 

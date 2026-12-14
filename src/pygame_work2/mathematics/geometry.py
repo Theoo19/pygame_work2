@@ -1,237 +1,370 @@
-"""Vector and point calculations."""
-from fractions import Fraction
-from math import atan2, cos, pi, sin, sqrt
+from pygame import Vector2, FRect
+from abc import ABC, abstractmethod
+from math import degrees, radians, inf
 
-from . import shapes
+from .collide import point
 
 __all__ = [
-    "get_point",
-    "get_rect",
-    "get_points_avg",
-    "distance",
-    "distance_squared",
-    "angle",
-    "rotate_along_origin",
-    "get_dimensions",
-    "get_dimensions2",
-    "gradient",
-    "rect_points",
-    "line_points",
-    "dot_product",
-    "ellipse_eccentricity",
-    "get_aspect_ratio",
+    "get_mean_point",
+    "Shape",
+    "PointsShape",
+    "Rect",
+    "Line",
+    "Circle",
+    "Ellipse",
+    "Polygon",
 ]
 
 
-def get_point(point):
-    """Extract point from Point object or iterable.
-
-    :type point: Point or (float, float)
-    :return: x, y
-    :rtype: (float, float)
-    """
-    if hasattr(point, "x") and hasattr(point, "y"):
-        return point.x, point.y
-    return point[0], point[1]
+def get_mean_point(points):
+    xm = sum(point.x for point in points)
+    ym = sum(point.y for point in points)
+    return Vector2(xm, ym) / len(points)
 
 
-def get_rect(rect):
-    """Extract rect from Box object or iterable.
+class Shape(ABC):
+    # Updating methods each class should implement
+    @abstractmethod
+    def _bounds(self): ...
 
-    :type rect: Box or tuple of (float, float, float, float) or list of (float, float, float, float)
-    :return: x, y, x2, y2
-    :rtype: (float, float, float, float)
-    """
-    if hasattr(rect, "x") and hasattr(rect, "y") and hasattr(rect, "x2") and hasattr(rect, "y2"):
-        return rect.x, rect.y, rect.x2, rect.y2
-    return rect[0], rect[1], rect[2], rect[3]
+    @abstractmethod
+    def _translate(self, dx, dy): ...
 
+    @abstractmethod
+    def _resize(self, width, height): ...
 
-def get_points_avg(points):
-    """Calculate average x- and y-coordinate based on point list.
+    @abstractmethod
+    def collide_point(self, pos): ...
 
-    :type points: Polygon or list of Point or tuple of Point or list of (float, float) or tuple of (float, float)
-    :rtype: Point
-    """
-    xm = sum(p[0] for p in points) / len(points)
-    ym = sum(p[1] for p in points) / len(points)
-    return shapes.Point(xm, ym)
+    # Updating methods each class can implement
+    def _on_move(self, dx, dy): ...
+    def _on_reshape(self): ...
 
+    # Public entry points
+    def move(self, dx, dy):
+        self._translate(dx, dy)
+        self._on_move(dx, dy)
 
-def distance(point_1, point_2):
-    """Calculate distance between two points.
+    def set_size(self, width, height):
+        if width < 0 or height < 0:
+            raise ValueError("Size can't be negative")
+        self._resize(width, height)
+        self._on_reshape()
 
-    :type point_1: Point or (float, float)
-    :type point_2: Point or (float, float)
-    :rtype: float
-    """
-    x1, y1 = get_point(point_1)
-    x2, y2 = get_point(point_2)
-    return sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2)
+    # Setters based on _translate and _resize
+    def set_pos(self, x, y): self.move(x - self.x, y - self.y)
+    def set_pos_m(self, xm, ym): self.move(xm - self.xm, ym - self.ym)
+    def set_pos_2(self, x2, y2): self.move(x2 - self.x2, y2 - self.y2)
 
+    # Scalar position properties
+    @property
+    def x(self): return self._bounds()[0]
+    @x.setter
+    def x(self, value): self.set_pos(value, self.y)
 
-def distance_squared(point_1, point_2):
-    """Calculate squared distance between two points.
+    @property
+    def y(self): return self._bounds()[1]
+    @y.setter
+    def y(self, value): self.set_pos(self.x, value)
 
-    :type point_1: Point or (float, float)
-    :type point_2: Point or (float, float)
-    :rtype: float
-    """
-    x1, y1 = get_point(point_1)
-    x2, y2 = get_point(point_2)
-    return (x1 - x2) ** 2 + (y1 - y2) ** 2
+    @property
+    def xm(self): return self.x + self.width / 2
+    @xm.setter
+    def xm(self, value): self.move(value - self.xm, 0)
 
+    @property
+    def ym(self): return self.y + self.height / 2
+    @ym.setter
+    def ym(self, value): self.move(0, value - self.ym)
 
-def angle(point_1, point_2):
-    """Calculate angle in radians between two points.
+    @property
+    def x2(self): return self.x + self.width
+    @x2.setter
+    def x2(self, value): self.move(value - self.x2, 0)
 
-    :type point_1: Point or (float, float)
-    :type point_2: Point or (float, float)
-    :rtype: float
-    """
-    x1, y1 = get_point(point_1)
-    x2, y2 = get_point(point_2)
-    return atan2(-(y2 - y1), (x2 - x1))
+    @property
+    def y2(self): return self.y + self.height
+    @y2.setter
+    def y2(self, value): self.move(0, value - self.y2)
 
+    # Scalar size properties
+    @property
+    def width(self): return self._bounds()[2]
+    @width.setter
+    def width(self, value): self.set_size(value, self.height)
 
-def rotate_along_origin(point, angle):
-    """Calculate rotation of point around (0, 0) using angle in radians.
+    @property
+    def height(self): return self._bounds()[3]
+    @height.setter
+    def height(self, value): self.set_size(self.width, value)
 
-    :type point: Point or (float, float)
-    :type angle: float
-    :rtype: Point
-    """
-    x1, y1 = get_point(point)
-    x2 = x1 * cos(angle) - y1 * sin(angle)
-    y2 = y1 * cos(angle) + x1 * sin(angle)
-    return shapes.Point(x2, y2)
+    # Vector position properties
+    @property
+    def pos(self): return Vector2(self.x, self.y)
+    @pos.setter
+    def pos(self, value): self.set_pos(*value)
 
+    @property
+    def pos_m(self): return Vector2(self.xm, self.ym)
+    @pos_m.setter
+    def pos_m(self, value): self.set_pos_m(*value)
 
-def get_dimensions(angle, length):
-    """Calculate width, height of line with angle in radians and length.
+    @property
+    def pos_2(self): return Vector2(self.x2, self.y2)
+    @pos_2.setter
+    def pos_2(self, value): self.set_pos_2(*value)
 
-    :type angle: float
-    :type length: float
-    :return: width and height of line
-    :rtype: (float, float)
-    """
-    if angle > 2 * pi:
-        angle = angle - 2 * pi
-    angle = -angle
-    width = cos(angle) * length
-    height = sin(angle) * length
-    return width, height
+    # Vector size properties
+    @property
+    def size(self): return Vector2(self.width, self.height)
+    @size.setter
+    def size(self, value): self.set_size(*value)
 
+    # Vector position and size properties
+    @property
+    def rect(self): return FRect(self._bounds())
 
-def get_dimensions2(point_1, point_2, length=1, dist=None):
-    """Calculate width, height of line between two points with length multiplier.
-    TODO: what is length?
-    :type point_1: Point or (float, float)
-    :type point_2: Point or (float, float)
-    :param length: length multiplier for new width, height
-    :type length: float
-    :param dist: distance between point_1 and point_2
-    :type dist: float or None
-    :return: width and height
-    :rtype: (float, float)
-    """
-    if dist is None:
-        dist = distance(point_1, point_2)
-    x1, y1 = get_point(point_1)
-    x2, y2 = get_point(point_2)
-    width = length * (x2 - x1) / dist
-    height = length * (y2 - y1) / dist
-    return width, height
+    def __iter__(self): return iter(self._bounds())
 
+    def __len__(self): return 4
 
-def gradient(point_1, point_2):
-    """Calculate gradient coefficient between two points.
+    def __getitem__(self, index): return self._bounds()[index]
 
-    :type point_1: Point or (float, float)
-    :type point_2: Point or (float, float)
-    :rtype: float
-    """
-    x1, y1 = get_point(point_1)
-    x2, y2 = get_point(point_2)
-    return (y2 - y1) / (x2 - x1)
+    def __contains__(self, point): return self.collide_point(point)
+
+    def __repr__(self):
+        return f"<{type(self).__name__} pos={tuple(self.pos)} size={tuple(self.size)}>"
 
 
-def rect_points(point_1, point_2):
-    """Calculate all the points within a given rectangle.
+class PointsShape(Shape):
+    _min_points = 1
+    _max_points = inf
 
-    :type point_1: Point or (float, float)
-    :type point_2: Point or (float, float)
-    :return: points of a given rectangle.
-    :rtype: list of (float, float)
-    """
-    x1, y1 = get_point(point_1)
-    x2, y2 = get_point(point_2)
+    def __init__(self, points):
+        self._points = tuple()
+        self.set_points(points)
 
-    point_list = list()
-    width = int(abs(x2 - x1))
-    height = int(abs(y2 - y1))
-    for x in range(width):
-        for y in range(height):
-            point_list.append((x + x1, y + y1))
-    return point_list
+    def _bounds(self):
+        x_values = list(point.x for point in self._points)
+        y_values = list(point.y for point in self._points)
+        min_x, min_y = min(x_values), min(y_values)
+        max_x, max_y = max(x_values), max(y_values)
+        return min_x, min_y, max_x - min_x, max_y - min_y
 
+    def _translate(self, dx, dy):
+        for point in self._points:
+            point += (dx, dy)
 
-def line_points(point_1, point_2):
-    """Calculate all the points of a given line.
+    def _resize(self, width, height):
+        x, y, old_width, old_height = self._bounds()
+        ratio_x = width / old_width if old_width else 1
+        ratio_y = height / old_height if old_height else 1
 
-    :type point_1: Point or (float, float)
-    :type point_2: Point or (float, float)
-    :rtype: list of (float, float)
-    """
-    x1, y1 = get_point(point_1)
-    x2, y2 = get_point(point_2)
+        for point in self._points:
+            dx = ratio_x * (point.x - x)
+            dy = ratio_y * (point.y - y)
+            point.update(x + dx, y + dy)
 
-    point_list = list()
-    width = x2 - x1
-    height = y2 - y1
-    length = sqrt(width ** 2 + height ** 2)
-    dx = width / length
-    dy = height / length
+    def set_points(self, points):
+        points = tuple(Vector2(*x_y) for x_y in points)
 
-    x = x1
-    y = y1
+        if not self._min_points <= len(points) <= self._max_points:
+            if self._max_points == self._min_points:
+                msg = f"{type(self).__name__} needs exactly {self._min_points} points"
+            elif self._max_points == inf:
+                msg = f"{type(self).__name__} needs at least {self._min_points} points"
+            else:
+                msg = f"{type(self).__name__} needs between {self._min_points} and {self._max_points} points"
+            raise ValueError(msg)
 
-    for i in range(int(length)):
-        point_list.append((int(x), int(y)))
-        x += dx
-        y += dy
-    return point_list
+        self._points = points
+        self._on_reshape()
 
+    def rotate_rad(self, angle, center=None):
+        center = Vector2(center) if center is not None else get_mean_point(self.points)
+        for point in self._points:
+            offset = (point - center).rotate_rad(-angle)
+            point.update(center + offset)
+        self._on_reshape()
 
-def dot_product(vector_1, vector_2):
-    """Calculate dot product of two vectors.
+    def rotate(self, angle, center=None):
+        self.rotate_rad(radians(angle), center)
 
-    :type vector_1: Point or (float, float)
-    :type vector_2: Point or (float, float)
-    :rtype: float
-    """
-    x1, y1 = get_point(vector_1)
-    x2, y2 = get_point(vector_2)
-    return x1 * x2 + y1 * y2
+    def collide_point(self, pos): return point.polygon(pos, self)
 
-
-def ellipse_eccentricity(ellipse):
-    """Calculate eccentricity of an ellipse.
-
-    :type ellipse: Ellipse
-    :rtype: float
-    """
-    a = ellipse.width / 2
-    b = ellipse.height / 2
-    return sqrt(1 - min(a, b)**2 / max(a, b)**2)
+    @property
+    def points(self): return tuple(point.copy() for point in self._points)
+    @points.setter
+    def points(self, value): self.set_points(value)
 
 
-def get_aspect_ratio(width, height):
-    """Calculate aspect ratio from width and height.
+class Rect(Shape):
+    def __init__(self, x, y, width, height):
+        self._pos = Vector2(x, y)
+        self._size = Vector2(width, height)
 
-    :type width: int
-    :type height: int
-    :rtype: (int, int)
-    """
-    f = Fraction(width, height)
-    return f.numerator, f.denominator
+    def _bounds(self): return self._pos.x, self._pos.y, self._size.x, self._size.y
+
+    def _translate(self, dx, dy): self._pos += (dx, dy)
+
+    def _resize(self, width, height): self._size.update(width, height)
+
+    def collide_point(self, pos): return point.rect(pos, self)
+
+
+class Ellipse(Shape):
+    def __init__(self, xm, ym, radius_x, radius_y):
+        self._pos_m = Vector2(xm, ym)
+        self._radius = Vector2(radius_x, radius_y)
+
+    def _bounds(self):
+        return self._pos_m.x - self._radius.x, self._pos_m.y - self._radius.y, self._radius.x * 2, self._radius.y * 2
+
+    def _translate(self, dx, dy): self._pos_m += (dx, dy)
+
+    def _resize(self, width, height):
+        x, y = self.x, self.y
+        self._radius.update(width / 2, height / 2)
+        self._translate(x - self.x, y - self.y)
+
+    def collide_point(self, pos): return point.ellipse(pos, self)
+
+    @property
+    def radius(self): return self._radius.copy()
+    @radius.setter
+    def radius(self, value): self.set_size(value[0] * 2, value[1] * 2)
+
+    @property
+    def radius_x(self): return self._radius.x
+    @radius_x.setter
+    def radius_x(self, value): self.set_size(value * 2, self.radius_y * 2)
+
+    @property
+    def radius_y(self): return self._radius.y
+    @radius_y.setter
+    def radius_y(self, value): self.set_size(self.radius_x * 2, value * 2)
+
+
+class Circle(Shape):
+    def __init__(self, xm, ym, radius):
+        self._pos_m = Vector2(xm, ym)
+        self._radius = radius
+
+    def _bounds(self):
+        return self._pos_m.x - self.radius, self._pos_m.y - self.radius, 2 * self.radius, 2 * self.radius
+
+    def _translate(self, dx, dy): self._pos_m += (dx, dy)
+
+    def _resize(self, width, height):
+        x, y = self.x, self.y
+        self._radius = min(width, height) / 2
+        self._translate(x - self.x, y - self.y)
+
+    def collide_point(self, pos): return point.circle(pos, self)
+
+    @property
+    def radius(self): return self._radius
+    @radius.setter
+    def radius(self, value): self.set_size(2 * value, 2 * value)
+
+    @Shape.width.setter
+    def width(self, value): self.set_size(value, value)
+
+    @Shape.height.setter
+    def height(self, value): self.set_size(value, value)
+
+
+class Line(PointsShape):
+    _min_points = 2
+    _max_points = 2
+
+    def __init__(self, x1, y1, x2, y2):
+        super().__init__([(x1, y1), (x2, y2)])
+
+    def _resize(self, width, height):
+        point_1, point_2 = self._points
+
+        sign_x = 1 if point_2.x >= point_1.x else -1
+        sign_y = 1 if point_2.y >= point_1.y else -1
+        dx = sign_x * width
+        dy = sign_y * height
+
+        x, y = self.x, self.y
+        point_2.update(point_1.x + dx, point_1.y + dy)
+        self._translate(x - self.x, y - self.y)
+
+    def set_pos_end_1(self, x, y):
+        self._points[0].update(x, y)
+        self._on_reshape()
+
+    def set_pos_end_2(self, x, y):
+        self._points[1].update(x, y)
+        self._on_reshape()
+
+    def set_length(self, length):
+        offset = self.pos_end_2 - self.pos_end_1
+        if offset.length() == 0: offset = Vector2(1, 0)
+        offset.scale_to_length(length)
+        self.set_pos_end_2(*(self.pos_end_1 + offset))
+
+    def set_angle_rad(self, angle):
+        offset = Vector2(self.length, 0).rotate_rad(-angle)
+        self.set_pos_end_2(*(self.pos_end_1 + offset))
+
+    def set_angle(self, angle):
+        self.set_angle_rad(radians(angle))
+
+    @property
+    def pos_end_1(self): return self._points[0].copy()
+    @pos_end_1.setter
+    def pos_end_1(self, value): self.set_pos_end_1(*value)
+
+    @property
+    def pos_end_2(self): return self._points[1].copy()
+    @pos_end_2.setter
+    def pos_end_2(self, value): self.set_pos_end_2(*value)
+
+    @property
+    def length(self): return self._points[0].distance_to(self._points[1])
+    @length.setter
+    def length(self, value): self.set_length(value)
+
+    @property
+    def angle_rad(self): return -(self._points[1] - self._points[0]).angle_rad
+    @angle_rad.setter
+    def angle_rad(self, value): self.set_angle_rad(value)
+
+    @property
+    def angle(self): return degrees(self.angle_rad)
+    @angle.setter
+    def angle(self, value): self.set_angle(value)
+
+    @classmethod
+    def from_angle_rad(cls, x, y, length, angle_rad):
+        line = cls(x, y, 0, 0)
+        line.length = length
+        line.angle_rad = angle_rad
+        return line
+
+    @classmethod
+    def from_angle(cls, x, y, length, angle):
+        return cls.from_angle_rad(x, y, length, radians(angle))
+
+    @classmethod
+    def from_size(cls, x, y, width, height):
+        return cls(x, y, x + width, y + height)
+
+
+class Polygon(PointsShape):
+    _min_points = 3
+
+    def _bounds(self): return self._rect
+
+    def _on_move(self, dx, dy):
+        x, y, width, height = self._rect
+        self._rect = (x + dx, y + dy, width, height)
+        super()._on_move(dx, dy)
+
+    def _on_reshape(self):
+        self._rect = PointsShape._bounds(self)
+        super()._on_reshape()

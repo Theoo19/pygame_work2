@@ -49,7 +49,7 @@ class AbstractButton:
     def collide_point(self, mouse_object):
         """Check if a point is within the defined area of the button.
 
-        Template to be inherited and modified for visual button classes. If there is a collision, it should return True.
+        Template to be inherited and modified for visual button classes. If there is a collide, it should return True.
 
         :type mouse_object: _MouseObject
         :rtype: bool
@@ -74,7 +74,7 @@ class AbstractButton:
         When the point is inside the defined area of the button, pressed_function is executed.
 
 
-        :param mouse_object: point used for the collision function
+        :param mouse_object: point used for the collide function
         :type mouse_object: _MouseObject
         :param mouse_button_type: specifies mouse button used: left (1), middle (2), right (3)
         :type mouse_button_type: int
@@ -312,9 +312,9 @@ class GroupButton(AbstractButton, SurfaceGroup):
     def collide_point(self, mouse_object):
         """Check if a point is within the defined area of the button.
         
-        Here the first shapes in the shapes list is chosen to check the collision against. This is to give the ability
-        to add shapes to the group that aren't clickable. If the collision of the base shapes doesn't satisfy, a general
-        "Box" or other shapes with transparent color can be chosen as base_shape to function as collision detection.
+        Here the first shapes in the shapes list is chosen to check the collide against. This is to give the ability
+        to add shapes to the group that aren't clickable. If the collide of the base shapes doesn't satisfy, a general
+        "Box" or other shapes with transparent color can be chosen as base_shape to function as collide detection.
 
         :type mouse_object: _MouseObject
         :rtype: bool

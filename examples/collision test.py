@@ -3,7 +3,7 @@ from random import randint
 import pygame
 from pygame import Color
 
-from pygame_work2.mathematics import collision, geometry
+from pygame_work2.mathematics import collide, geometry
 from pygame_work2.controls.mouse import Mouse
 from pygame_work2.output.display import Display
 from pygame_work2.application import Application
@@ -43,7 +43,7 @@ class MainPage(Page):
         for c1 in self.circles:
             for c2 in self.circles:
                 if c1 != c2:
-                    if collision.circle_circle(c1, c2):
+                    if collide.circle_circle(c1, c2):
                         resolve_collision(c1, c2)
 
         if Mouse.left.get_press_down():
