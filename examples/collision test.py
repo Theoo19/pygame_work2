@@ -3,11 +3,11 @@ from random import randint
 import pygame
 from pygame import Color
 
-from pygame_work2.mathematics import collide, geometry
-from pygame_work2.controls.mouse import Mouse
-from pygame_work2.output.display import Display
-from pygame_work2.application import Application
-from pygame_work2.scene import Page
+from pygame_work2.geometry import collide, shapes as geometry
+from pygame_work2.core.controls.devices import Mouse
+from pygame_work2.core.output.display import Display
+from pygame_work2.core.application import Application
+from pygame_work2.core.scene import Page
 from pygame_work2.shapes.basic import FilledCircle
 
 

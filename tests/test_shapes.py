@@ -1,4 +1,6 @@
-from pygame_work2.mathematics.shapes import Circle, Point
+from pygame import Vector2 as Point
+
+from pygame_work2.geometry.shapes import Circle
 
 
 def test_truediv_returns_new_point_and_leaves_original():

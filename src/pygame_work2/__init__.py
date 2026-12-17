@@ -1,8 +1,8 @@
 """
 import pygame
-from pygame_work2.application import Application
-from pygame_work2.output.display import Display
-from pygame_work2.scene import Scene
+from pygame_work2.core.application import Application
+from pygame_work2.core.output.display import Display
+from pygame_work2.core.scene import Scene
 
 pygame.init()
 display = Display(width, height, caption=caption)
@@ -12,6 +12,6 @@ scene.shapes = [...]
 
 Application(display).run(scene)
 """
-from . import application, change, logic, mathematics, physics, controls, output, scene, shapes
+from . import assets, common, core, geometry, layout, motion, physics, shapes, widgets
 
-__all__ = ["application", "change", "logic", "mathematics", "physics", "controls", "output", "scene", "shapes"]
+__all__ = ["assets", "common", "core", "geometry", "layout", "motion", "physics", "shapes", "widgets"]

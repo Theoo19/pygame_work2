@@ -3,15 +3,14 @@ from copy import deepcopy
 import pygame
 from pygame import Color
 
-from pygame_work2.logic.constants import MouseButton
-from pygame_work2.mathematics import intersect, measure, points
-from pygame_work2.controls.keyboard import Keyboard
-from pygame_work2.controls.mouse import Mouse
-from pygame_work2.output.display import Display
-from pygame_work2.application import Application
-from pygame_work2.scene import Page
+from pygame_work2.common.constants import MouseButton
+from pygame_work2.geometry import intersect, measure, presets as points
+from pygame_work2.core.controls.devices import Keyboard, Mouse
+from pygame_work2.core.output.display import Display
+from pygame_work2.core.application import Application
+from pygame_work2.core.scene import Page
 from pygame_work2.shapes.basic import FilledPolygon
-from pygame_work2.shapes.button import CircleButton
+from pygame_work2.widgets.button import CircleButton
 from pygame_work2.shapes.collection import DynamicGroup
 
 
@@ -21,7 +20,7 @@ selected_shape = None
 @Mouse.key_bind_down(MouseButton.LEFT)
 def select():
     main_page = Application.get_page("main")
-    for shape in main_page.shapes[1]:
+    for shape in main_page.shapes[1].shapes:
         if shape.collide_point(Mouse):
             global selected_shape
             selected_shape = shape
@@ -48,7 +47,7 @@ def set_pos():
 
     if selected_shape is not None:
         selected_shape.move(Mouse.dx, Mouse.dy)
-        buttons = main_page.shapes[1]
+        buttons = main_page.shapes[1].shapes
         polygon.set_points(list((c.xm, c.ym) for c in buttons))
 
     if polygon.collide_point(Mouse):

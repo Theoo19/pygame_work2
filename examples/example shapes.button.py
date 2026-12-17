@@ -1,13 +1,14 @@
 import pygame
 from pygame import Color
 
-from pygame_work2.logic.constants import Default
-from pygame_work2.logic.loaders import FunctionLoader, Images
-from pygame_work2.output.display import Display
-from pygame_work2.application import Application
-from pygame_work2.scene import Page
-from pygame_work2.shapes.basic import FilledRect, SurfaceRect
-from pygame_work2.shapes.button import CircleButton, GroupButton, PolygonButton, RectButton, SurfaceButton
+from pygame_work2.common.constants import Default
+from pygame_work2.assets.loaders import FunctionLoader, Images
+from pygame_work2.core.output.display import Display
+from pygame_work2.core.application import Application
+from pygame_work2.core.scene import Page
+from pygame_work2.shapes.basic import FilledRect
+from pygame_work2.shapes.surface import SurfaceRect
+from pygame_work2.widgets.button import CircleButton, GroupButton, PolygonButton, RectButton, SurfaceButton
 
 
 def main():

@@ -4,10 +4,11 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
 import pytest
 
-from pygame_work2.logic.constants import Align
-from pygame_work2.logic.layout import (LayoutAnchor, LayoutDefault, LayoutFill, LayoutFraction, LayoutLeftAbove,
-                                       LayoutMiddle, LayoutRightBelow)
-from pygame_work2.mathematics.shapes import Rect
+from pygame_work2.common.constants import Align
+from pygame_work2.geometry.shapes import Rect
+from pygame_work2.layout import (Anchor as LayoutAnchor, Default as LayoutDefault, Fill as LayoutFill,
+                                 Fraction as LayoutFraction, Left as LayoutLeftAbove, MiddleX as LayoutMiddle,
+                                 Right as LayoutRightBelow)
 
 
 def make(layout_type, *args, width=20, x=0):

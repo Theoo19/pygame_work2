@@ -5,11 +5,11 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 import pygame
 
-from pygame_work2.logic import constants
-from pygame_work2.logic.constants import Align, ButtonState, CharacterType, MouseButton, TextStyle
-from pygame_work2.logic.layout import LayoutDefault, LayoutFill, LayoutMiddle
-from pygame_work2.controls.mouse import Mouse
-from pygame_work2.shapes.basic import _TextObject
+from pygame_work2.common import constants
+from pygame_work2.common.constants import Align, ButtonState, CharacterType, MouseButton, TextStyle
+from pygame_work2.layout import Default as LayoutDefault, Fill as LayoutFill, MiddleX as LayoutMiddle
+from pygame_work2.core.controls.devices import Mouse
+from pygame_work2.shapes.surface import _TextObject
 
 
 def test_mouse_buttons_match_pygame_event_values():

@@ -1,12 +1,12 @@
 import pygame
 from pygame import Color
 
-from pygame_work2.logic.constants import Default
-from pygame_work2.output.display import Display
-from pygame_work2.application import Application
-from pygame_work2.scene import Page
-from pygame_work2.shapes.interactables import CheckBox, Slider, WritingBox
-from pygame_work2.shapes.presets import default_slider
+from pygame_work2.common.constants import Default
+from pygame_work2.core.output.display import Display
+from pygame_work2.core.application import Application
+from pygame_work2.core.scene import Page
+from pygame_work2.widgets.interactables import CheckBox, Slider, WritingBox
+from pygame_work2.widgets.presets import default_slider
 
 
 def print_value(self):
